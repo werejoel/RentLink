@@ -2,7 +2,7 @@ import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { View } from "react-native";
 
-import { HeaderActions } from "@/components/native";
+import { CloseButton } from "@/components/rentlink/CloseButton";
 import { FormScreen } from "@/components/rentlink/FormScreen";
 import { Chip, Field } from "@/components/rentlink/parts";
 import { Button } from "@/components/ui/Button";
@@ -45,7 +45,7 @@ export default function ModerateScreen() {
 
   return (
     <FormScreen>
-      <HeaderActions actions={[{ icon: "xmark", label: "Close", onPress: () => router.back() }]} />
+      <CloseButton />
       {title ? <Text className="text-[17px] font-semibold text-foreground">{title}</Text> : null}
       <Button variant="tinted" onPress={() => router.push({ pathname: "/property/[id]", params: { id } })}>
         View the full listing

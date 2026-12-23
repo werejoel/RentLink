@@ -2,7 +2,8 @@ import { router } from "expo-router";
 import { useState } from "react";
 import { View } from "react-native";
 
-import { HeaderActions, SegmentedControl } from "@/components/native";
+import { SegmentedControl } from "@/components/native";
+import { CloseButton } from "@/components/rentlink/CloseButton";
 import { FormScreen } from "@/components/rentlink/FormScreen";
 import { Chip, Field, SectionTitle } from "@/components/rentlink/parts";
 import { Button } from "@/components/ui/Button";
@@ -49,7 +50,7 @@ export default function FiltersScreen() {
 
   return (
     <FormScreen gap={space.group}>
-      <HeaderActions actions={[{ icon: "xmark", label: "Close", onPress: () => router.back() }]} />
+      <CloseButton />
       <View className="gap-item">
         <SectionTitle>District</SectionTitle>
         <View className="flex-row flex-wrap gap-stack">

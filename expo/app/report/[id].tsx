@@ -2,7 +2,7 @@ import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { View } from "react-native";
 
-import { HeaderActions } from "@/components/native";
+import { CloseButton } from "@/components/rentlink/CloseButton";
 import { FormScreen } from "@/components/rentlink/FormScreen";
 import { Chip, Field } from "@/components/rentlink/parts";
 import { Button } from "@/components/ui/Button";
@@ -41,7 +41,7 @@ export default function ReportScreen() {
 
   return (
     <FormScreen>
-      <HeaderActions actions={[{ icon: "xmark", label: "Close", onPress: () => router.back() }]} />
+      <CloseButton />
       <Text className="text-[17px] leading-[23px] text-foreground">What is wrong with this listing? A RentLink reviewer will look at it.</Text>
       <View className="flex-row flex-wrap gap-stack">
         {reasons.map((option) => (

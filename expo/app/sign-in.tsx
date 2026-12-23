@@ -2,7 +2,8 @@ import { router } from "expo-router";
 import { useState } from "react";
 import { View } from "react-native";
 
-import { HeaderActions, SegmentedControl } from "@/components/native";
+import { SegmentedControl } from "@/components/native";
+import { CloseButton } from "@/components/rentlink/CloseButton";
 import { FormScreen } from "@/components/rentlink/FormScreen";
 import { Chip, Field } from "@/components/rentlink/parts";
 import { Button } from "@/components/ui/Button";
@@ -71,7 +72,7 @@ export default function SignInScreen() {
 
   return (
     <FormScreen>
-      <HeaderActions actions={[{ icon: "xmark", label: "Close", onPress: () => router.back() }]} />
+      <CloseButton />
       <View className="flex-row items-baseline gap-inline">
         <Text className="text-[28px] font-extrabold tracking-tight text-primary">RentLink</Text>
         <Text className="text-[13px] font-semibold uppercase tracking-widest text-muted-foreground">Uganda</Text>

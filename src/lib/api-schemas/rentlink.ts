@@ -110,16 +110,6 @@ export function toSummary(row: SummaryRow, saved: boolean): z.input<typeof Prope
   };
 }
 
-// Who may move a listing where, for people who are not reviewers. The database enforces the same rule.
-export function ownerMayChangeStatus(from: z.infer<typeof ListingStatus>, to: z.infer<typeof ListingStatus>): boolean {
-  if (from === to) return true;
-  const live = ["available", "reserved", "occupied"];
-  if (live.includes(from)) return live.includes(to) || to === "draft";
-  if (from === "draft" || from === "rejected") return to === "draft" || to === "under_review";
-  if (from === "under_review") return to === "draft";
-  return false;
-}
-
 // Public search only ever returns Available homes (business rule BR-004).
 export const PUBLIC_SEARCH_STATUS = "available" as const;
 

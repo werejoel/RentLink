@@ -3,7 +3,8 @@ import { SymbolView } from "expo-symbols";
 import { useState } from "react";
 import { View } from "react-native";
 
-import { DateField, HeaderActions, Toggle } from "@/components/native";
+import { DateField, Toggle } from "@/components/native";
+import { CloseButton } from "@/components/rentlink/CloseButton";
 import { FormScreen } from "@/components/rentlink/FormScreen";
 import { SafetyNote } from "@/components/rentlink/parts";
 import { Button } from "@/components/ui/Button";
@@ -58,7 +59,7 @@ export default function EnquireScreen() {
     }
   };
 
-  const close = <HeaderActions actions={[{ icon: "xmark", label: "Close", onPress: () => router.back() }]} />;
+  const close = <CloseButton />;
 
   if (sent) {
     return (

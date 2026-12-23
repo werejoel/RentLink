@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+
+- The phone app (`expo/`) reads and writes data only through operations declared under `src/routes/api/public/` and called via the generated `expo/lib/api.gen.ts`. Why: installed app versions depend on that contract.
+- Access rules (roles, ownership, listing status changes, audit log) are enforced in the database with row-level security and triggers; routes do not re-implement them. Why: one source of truth for every client.
+- Shared operation schemas live in `src/lib/api-schemas/`. Why: routes and the generated phone client stay in step.

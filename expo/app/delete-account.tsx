@@ -1,7 +1,7 @@
 import { router } from "expo-router";
 import { useState } from "react";
 
-import { HeaderActions } from "@/components/native";
+import { CloseButton } from "@/components/rentlink/CloseButton";
 import { FormScreen } from "@/components/rentlink/FormScreen";
 import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
@@ -29,7 +29,7 @@ export default function DeleteAccountScreen() {
 
   return (
     <FormScreen>
-      <HeaderActions actions={[{ icon: "xmark", label: "Close", onPress: () => router.back() }]} />
+      <CloseButton />
       <Text accessibilityRole="header" className="text-[22px] font-bold text-foreground">
         Delete your RentLink account?
       </Text>
