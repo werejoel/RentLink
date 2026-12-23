@@ -1,13 +1,17 @@
 {
   "expo": {
-    "name": "Untitled",
+    "name": "RentLink Uganda",
     "slug": "pbea25a79a20546a989f556553a5c4a78",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "scheme": "pbea25a79a20546a989f556553a5c4a78",
-    "platforms": ["ios", "android", "web"],
+    "platforms": [
+      "ios",
+      "android",
+      "web"
+    ],
     "ios": {
       "supportsTablet": false,
       "requireFullScreen": true,

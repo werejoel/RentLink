@@ -19,6 +19,9 @@ import { ExpandHost } from "../components/ui/ExpandCard";
 import { ReduceMotionSync, useEntranceReady } from "../lib/motion";
 import { navigationThemes, useAppColorScheme } from "../lib/theme";
 import { ToastHost } from "../components/ui/Toast";
+import { LovableApiGate } from "../components/lovable-api-gate";
+import { AccountProvider } from "../lib/account";
+import { palette } from "../lib/theme";
 
 // Only Quick view has a document; the phone's type check has no DOM types.
 declare const document: {
@@ -57,6 +60,16 @@ export const unstable_settings = {
 export default function RootLayout() {
   const scheme = useAppColorScheme();
   const entranceReady = useEntranceReady();
+  const colors = palette[scheme];
+  // Screens with a title bar: the bar takes the screen's ground, and its buttons the lake teal.
+  const headed = {
+    headerShown: true,
+    headerShadowVisible: false,
+    headerBackButtonDisplayMode: "minimal",
+    headerTintColor: colors.primary,
+    headerTitleStyle: { color: colors.foreground },
+    ...(Platform.OS === "web" ? { headerStyle: { backgroundColor: colors.background } } : {}),
+  } as const;
 
   useLayoutEffect(() => {
     // Native applies app.json's userInterfaceStyle itself; on web nothing reads it, so seed NativeWind's store.
@@ -85,14 +98,27 @@ export default function RootLayout() {
                 <ReduceMotionSync />
                 <OSBridge />
                 <StatusBar style="auto" />
-                <ExpandHost>
-                  <Stack
-                    screenOptions={{
-                      headerShown: false,
-                      ...platformStackOptions,
-                    }}
-                  />
-                </ExpandHost>
+                <LovableApiGate>
+                  <AccountProvider>
+                    <ExpandHost>
+                      <Stack screenOptions={{ headerShown: false, ...platformStackOptions, contentStyle: { backgroundColor: colors.background } }}>
+                        <Stack.Screen name="(tabs)" />
+                        <Stack.Screen name="property/[id]" />
+                        <Stack.Screen name="sign-in" options={{ ...headed, presentation: "modal", title: "Your account" }} />
+                        <Stack.Screen name="filters" options={{ ...headed, presentation: "modal", title: "Filters" }} />
+                        <Stack.Screen name="enquire/[id]" options={{ ...headed, presentation: "modal", title: "Enquire" }} />
+                        <Stack.Screen name="report/[id]" options={{ ...headed, presentation: "modal", title: "Report listing" }} />
+                        <Stack.Screen name="moderate/[id]" options={{ ...headed, presentation: "modal", title: "Review listing" }} />
+                        <Stack.Screen name="delete-account" options={{ ...headed, presentation: "modal", title: "Delete account" }} />
+                        <Stack.Screen name="edit-profile" options={{ ...headed, title: "Edit profile" }} />
+                        <Stack.Screen name="my-listings" options={{ ...headed, title: "My listings" }} />
+                        <Stack.Screen name="listing-form" options={{ ...headed, title: "Listing" }} />
+                        <Stack.Screen name="review-queue" options={{ ...headed, title: "Review queue" }} />
+                        <Stack.Screen name="privacy" options={{ ...headed, title: "Privacy and safety" }} />
+                      </Stack>
+                    </ExpandHost>
+                  </AccountProvider>
+                </LovableApiGate>
                 <ToastHost />
               </ThemeProvider>
             </LovableSimulatorGuard>

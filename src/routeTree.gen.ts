@@ -10,33 +10,192 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ApiPublicEnquiriesRouteImport } from './routes/api/public/enquiries'
+import { Route as ApiPublicFavouritesRouteImport } from './routes/api/public/favourites'
+import { Route as ApiPublicMeRouteImport } from './routes/api/public/me'
+import { Route as ApiPublicMyListingsRouteImport } from './routes/api/public/my-listings'
+import { Route as ApiPublicPropertiesRouteImport } from './routes/api/public/properties'
+import { Route as ApiPublicReportsRouteImport } from './routes/api/public/reports'
+import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
+import { Route as ApiPublicAdminReviewRouteImport } from './routes/api/public/admin.review'
+import { Route as ApiPublicEnquiriesIdRouteImport } from './routes/api/public/enquiries.$id'
+import { Route as ApiPublicEnquiriesReceivedRouteImport } from './routes/api/public/enquiries.received'
+import { Route as ApiPublicPropertiesIdRouteImport } from './routes/api/public/properties.$id'
+import { Route as ApiPublicAdminPropertiesIdRouteImport } from './routes/api/public/admin.properties.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicEnquiriesRoute = ApiPublicEnquiriesRouteImport.update({
+  id: '/api/public/enquiries',
+  path: '/api/public/enquiries',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicFavouritesRoute = ApiPublicFavouritesRouteImport.update({
+  id: '/api/public/favourites',
+  path: '/api/public/favourites',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicMeRoute = ApiPublicMeRouteImport.update({
+  id: '/api/public/me',
+  path: '/api/public/me',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicMyListingsRoute = ApiPublicMyListingsRouteImport.update({
+  id: '/api/public/my-listings',
+  path: '/api/public/my-listings',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicPropertiesRoute = ApiPublicPropertiesRouteImport.update({
+  id: '/api/public/properties',
+  path: '/api/public/properties',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicReportsRoute = ApiPublicReportsRouteImport.update({
+  id: '/api/public/reports',
+  path: '/api/public/reports',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicVersionRoute = ApiPublicVersionRouteImport.update({
+  id: '/api/public/version',
+  path: '/api/public/version',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicAdminReviewRoute = ApiPublicAdminReviewRouteImport.update({
+  id: '/api/public/admin/review',
+  path: '/api/public/admin/review',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicEnquiriesIdRoute = ApiPublicEnquiriesIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => ApiPublicEnquiriesRoute,
+} as any)
+const ApiPublicEnquiriesReceivedRoute =
+  ApiPublicEnquiriesReceivedRouteImport.update({
+    id: '/received',
+    path: '/received',
+    getParentRoute: () => ApiPublicEnquiriesRoute,
+  } as any)
+const ApiPublicPropertiesIdRoute = ApiPublicPropertiesIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => ApiPublicPropertiesRoute,
+} as any)
+const ApiPublicAdminPropertiesIdRoute =
+  ApiPublicAdminPropertiesIdRouteImport.update({
+    id: '/api/public/admin/properties/$id',
+    path: '/api/public/admin/properties/$id',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/api/public/enquiries': typeof ApiPublicEnquiriesRouteWithChildren
+  '/api/public/favourites': typeof ApiPublicFavouritesRoute
+  '/api/public/me': typeof ApiPublicMeRoute
+  '/api/public/my-listings': typeof ApiPublicMyListingsRoute
+  '/api/public/properties': typeof ApiPublicPropertiesRouteWithChildren
+  '/api/public/reports': typeof ApiPublicReportsRoute
+  '/api/public/version': typeof ApiPublicVersionRoute
+  '/api/public/admin/review': typeof ApiPublicAdminReviewRoute
+  '/api/public/enquiries/$id': typeof ApiPublicEnquiriesIdRoute
+  '/api/public/enquiries/received': typeof ApiPublicEnquiriesReceivedRoute
+  '/api/public/properties/$id': typeof ApiPublicPropertiesIdRoute
+  '/api/public/admin/properties/$id': typeof ApiPublicAdminPropertiesIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/api/public/enquiries': typeof ApiPublicEnquiriesRouteWithChildren
+  '/api/public/favourites': typeof ApiPublicFavouritesRoute
+  '/api/public/me': typeof ApiPublicMeRoute
+  '/api/public/my-listings': typeof ApiPublicMyListingsRoute
+  '/api/public/properties': typeof ApiPublicPropertiesRouteWithChildren
+  '/api/public/reports': typeof ApiPublicReportsRoute
+  '/api/public/version': typeof ApiPublicVersionRoute
+  '/api/public/admin/review': typeof ApiPublicAdminReviewRoute
+  '/api/public/enquiries/$id': typeof ApiPublicEnquiriesIdRoute
+  '/api/public/enquiries/received': typeof ApiPublicEnquiriesReceivedRoute
+  '/api/public/properties/$id': typeof ApiPublicPropertiesIdRoute
+  '/api/public/admin/properties/$id': typeof ApiPublicAdminPropertiesIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/api/public/enquiries': typeof ApiPublicEnquiriesRouteWithChildren
+  '/api/public/favourites': typeof ApiPublicFavouritesRoute
+  '/api/public/me': typeof ApiPublicMeRoute
+  '/api/public/my-listings': typeof ApiPublicMyListingsRoute
+  '/api/public/properties': typeof ApiPublicPropertiesRouteWithChildren
+  '/api/public/reports': typeof ApiPublicReportsRoute
+  '/api/public/version': typeof ApiPublicVersionRoute
+  '/api/public/admin/review': typeof ApiPublicAdminReviewRoute
+  '/api/public/enquiries/$id': typeof ApiPublicEnquiriesIdRoute
+  '/api/public/enquiries/received': typeof ApiPublicEnquiriesReceivedRoute
+  '/api/public/properties/$id': typeof ApiPublicPropertiesIdRoute
+  '/api/public/admin/properties/$id': typeof ApiPublicAdminPropertiesIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/api/public/enquiries'
+    | '/api/public/favourites'
+    | '/api/public/me'
+    | '/api/public/my-listings'
+    | '/api/public/properties'
+    | '/api/public/reports'
+    | '/api/public/version'
+    | '/api/public/admin/review'
+    | '/api/public/enquiries/$id'
+    | '/api/public/enquiries/received'
+    | '/api/public/properties/$id'
+    | '/api/public/admin/properties/$id'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/api/public/enquiries'
+    | '/api/public/favourites'
+    | '/api/public/me'
+    | '/api/public/my-listings'
+    | '/api/public/properties'
+    | '/api/public/reports'
+    | '/api/public/version'
+    | '/api/public/admin/review'
+    | '/api/public/enquiries/$id'
+    | '/api/public/enquiries/received'
+    | '/api/public/properties/$id'
+    | '/api/public/admin/properties/$id'
+  id:
+    | '__root__'
+    | '/'
+    | '/api/public/enquiries'
+    | '/api/public/favourites'
+    | '/api/public/me'
+    | '/api/public/my-listings'
+    | '/api/public/properties'
+    | '/api/public/reports'
+    | '/api/public/version'
+    | '/api/public/admin/review'
+    | '/api/public/enquiries/$id'
+    | '/api/public/enquiries/received'
+    | '/api/public/properties/$id'
+    | '/api/public/admin/properties/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  ApiPublicEnquiriesRoute: typeof ApiPublicEnquiriesRouteWithChildren
+  ApiPublicFavouritesRoute: typeof ApiPublicFavouritesRoute
+  ApiPublicMeRoute: typeof ApiPublicMeRoute
+  ApiPublicMyListingsRoute: typeof ApiPublicMyListingsRoute
+  ApiPublicPropertiesRoute: typeof ApiPublicPropertiesRouteWithChildren
+  ApiPublicReportsRoute: typeof ApiPublicReportsRoute
+  ApiPublicVersionRoute: typeof ApiPublicVersionRoute
+  ApiPublicAdminReviewRoute: typeof ApiPublicAdminReviewRoute
+  ApiPublicAdminPropertiesIdRoute: typeof ApiPublicAdminPropertiesIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +207,128 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/enquiries': {
+      id: '/api/public/enquiries'
+      path: '/api/public/enquiries'
+      fullPath: '/api/public/enquiries'
+      preLoaderRoute: typeof ApiPublicEnquiriesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/favourites': {
+      id: '/api/public/favourites'
+      path: '/api/public/favourites'
+      fullPath: '/api/public/favourites'
+      preLoaderRoute: typeof ApiPublicFavouritesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/me': {
+      id: '/api/public/me'
+      path: '/api/public/me'
+      fullPath: '/api/public/me'
+      preLoaderRoute: typeof ApiPublicMeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/my-listings': {
+      id: '/api/public/my-listings'
+      path: '/api/public/my-listings'
+      fullPath: '/api/public/my-listings'
+      preLoaderRoute: typeof ApiPublicMyListingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/properties': {
+      id: '/api/public/properties'
+      path: '/api/public/properties'
+      fullPath: '/api/public/properties'
+      preLoaderRoute: typeof ApiPublicPropertiesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/reports': {
+      id: '/api/public/reports'
+      path: '/api/public/reports'
+      fullPath: '/api/public/reports'
+      preLoaderRoute: typeof ApiPublicReportsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/version': {
+      id: '/api/public/version'
+      path: '/api/public/version'
+      fullPath: '/api/public/version'
+      preLoaderRoute: typeof ApiPublicVersionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/admin/review': {
+      id: '/api/public/admin/review'
+      path: '/api/public/admin/review'
+      fullPath: '/api/public/admin/review'
+      preLoaderRoute: typeof ApiPublicAdminReviewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/enquiries/$id': {
+      id: '/api/public/enquiries/$id'
+      path: '/$id'
+      fullPath: '/api/public/enquiries/$id'
+      preLoaderRoute: typeof ApiPublicEnquiriesIdRouteImport
+      parentRoute: typeof ApiPublicEnquiriesRoute
+    }
+    '/api/public/enquiries/received': {
+      id: '/api/public/enquiries/received'
+      path: '/received'
+      fullPath: '/api/public/enquiries/received'
+      preLoaderRoute: typeof ApiPublicEnquiriesReceivedRouteImport
+      parentRoute: typeof ApiPublicEnquiriesRoute
+    }
+    '/api/public/properties/$id': {
+      id: '/api/public/properties/$id'
+      path: '/$id'
+      fullPath: '/api/public/properties/$id'
+      preLoaderRoute: typeof ApiPublicPropertiesIdRouteImport
+      parentRoute: typeof ApiPublicPropertiesRoute
+    }
+    '/api/public/admin/properties/$id': {
+      id: '/api/public/admin/properties/$id'
+      path: '/api/public/admin/properties/$id'
+      fullPath: '/api/public/admin/properties/$id'
+      preLoaderRoute: typeof ApiPublicAdminPropertiesIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
+interface ApiPublicEnquiriesRouteChildren {
+  ApiPublicEnquiriesIdRoute: typeof ApiPublicEnquiriesIdRoute
+  ApiPublicEnquiriesReceivedRoute: typeof ApiPublicEnquiriesReceivedRoute
+}
+
+const ApiPublicEnquiriesRouteChildren: ApiPublicEnquiriesRouteChildren = {
+  ApiPublicEnquiriesIdRoute: ApiPublicEnquiriesIdRoute,
+  ApiPublicEnquiriesReceivedRoute: ApiPublicEnquiriesReceivedRoute,
+}
+
+const ApiPublicEnquiriesRouteWithChildren =
+  ApiPublicEnquiriesRoute._addFileChildren(ApiPublicEnquiriesRouteChildren)
+
+interface ApiPublicPropertiesRouteChildren {
+  ApiPublicPropertiesIdRoute: typeof ApiPublicPropertiesIdRoute
+}
+
+const ApiPublicPropertiesRouteChildren: ApiPublicPropertiesRouteChildren = {
+  ApiPublicPropertiesIdRoute: ApiPublicPropertiesIdRoute,
+}
+
+const ApiPublicPropertiesRouteWithChildren =
+  ApiPublicPropertiesRoute._addFileChildren(ApiPublicPropertiesRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  ApiPublicEnquiriesRoute: ApiPublicEnquiriesRouteWithChildren,
+  ApiPublicFavouritesRoute: ApiPublicFavouritesRoute,
+  ApiPublicMeRoute: ApiPublicMeRoute,
+  ApiPublicMyListingsRoute: ApiPublicMyListingsRoute,
+  ApiPublicPropertiesRoute: ApiPublicPropertiesRouteWithChildren,
+  ApiPublicReportsRoute: ApiPublicReportsRoute,
+  ApiPublicVersionRoute: ApiPublicVersionRoute,
+  ApiPublicAdminReviewRoute: ApiPublicAdminReviewRoute,
+  ApiPublicAdminPropertiesIdRoute: ApiPublicAdminPropertiesIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
