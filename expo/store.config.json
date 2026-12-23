@@ -1,0 +1,35 @@
+{
+  "configVersion": 0,
+  "apple": {
+    "info": {
+      "en-US": {
+        "title": "RentLink Uganda: Homes",
+        "subtitle": "Find rentals and contact liste",
+        "description": "Find a home to rent in Uganda and reach the person who listed it, all from one app.\n\nBrowse available homes, narrow the results with filters, and save the ones you like so they are easy to find again. When a place looks right, send an enquiry. Your name and phone number are shared with that lister so they can get back to you.\n\nListers can add their own homes, describe the type of property and what it has, and mark whether it is available. Only available listings appear in search. A RentLink reviewer checks every listing before tenants can see it.\n\nSomething looks wrong? Report the listing and a reviewer will take a look.\n\nGood to know: listing details are supplied by the lister and are not verified by RentLink.\n\nYour enquiries, sent and received, are kept together in one place, and you can delete your account at any time from within the app.",
+        "keywords": [
+          "house",
+          "apartment",
+          "tenant",
+          "landlord",
+          "property",
+          "accommodation",
+          "Kampala",
+          "search",
+          "saved",
+          "listing",
+          "estate"
+        ],
+        "promoText": ""
+      }
+    }
+  },
+  "play": {
+    "info": {
+      "en-US": {
+        "title": "RentLink Uganda",
+        "shortDescription": "Find homes to rent in Uganda, save favourites and send enquiries to listers.",
+        "fullDescription": "RentLink Uganda helps you find a home to rent and get in touch with the person who listed it.\n\nSearch available homes and use filters to narrow the results to what suits you. Properties you like can be saved, so you can come back to them later without searching again.\n\nWhen a place looks promising, send an enquiry straight from the listing. Your name and phone number are shared with that lister, who can then respond. Some listers prefer to be contacted by enquiry, and the listing page tells you when that is the case. Every enquiry you send or receive is gathered in a single tab.\n\nFor landlords and agents, the app lets you add a listing, choose the property type, note what it has, and set whether it is available. Only available listings show up in search. A reviewer checks each new listing before tenants can see it, and the reviewer may leave a note if something needs attention.\n\nTrust and safety matter. If a listing seems wrong, you can report it and a reviewer will look into it. Please remember that details are supplied by the lister and are not verified by the service, so check the property carefully before you commit.\n\nYou stay in control of your data. You can edit your profile whenever you like and delete your account from inside the app.\n\nDownload it to start looking for rental houses and apartments across Uganda."
+      }
+    }
+  }
+}
