@@ -1591,7 +1591,7 @@
     "src/integrations/supabase/client.server.ts": "sha256:56ec7f9ac40ccdf96d8aba4f7fe33a586590ac63420b81e6cd5dc1e4777ee28e",
     "src/lib/api-auth.server.ts": "sha256:d021271dc0a50f3a082f494753c2dd8256bb6a0cfd2b501dc6c5830a55d4ea14",
     "src/lib/api-route.ts": "sha256:329612f84a59df70d8ffd91640bb35d99fb8adaab52d1a785ce5b2f804d4ad9c",
-    "src/lib/api-schemas/rentlink.ts": "sha256:242e70e721af224dcb5dea39e88d6cab74d757896e1cbeed2adec932ed814399",
+    "src/lib/api-schemas/rentlink.ts": "sha256:143adbdbdc5f4bacb3106a8ab4fdc6f5741d9344e4a4c968d7cb876c3da15bb0",
     "src/lib/enquiries.server.ts": "sha256:b8b2ee1cc614c5cf64c86f9ea91f4647846fe96d27aeb5228d5ac648e103fc2a",
     "src/lib/supabase-auth-api.server.ts": "sha256:c86f204e028cd834405e3e73045f139f12f423650c89774eb2a4857ccac9904e",
     "src/routes/api/public/admin.properties.$id.ts": "sha256:8ee6f36226fb88309ccfd015b740dd7b418cd4c89ca2e2fda94a179dda73ae59",
@@ -1602,7 +1602,7 @@
     "src/routes/api/public/favourites.ts": "sha256:c5290ee6c822e52959ccf8c4ec4b32ea2a26d1fc6a4cec87a2b03d0d9f29c14f",
     "src/routes/api/public/me.ts": "sha256:25837b4f7949df5a765f9995c68cbffe82887b0ede78f538d45758304b6717e7",
     "src/routes/api/public/my-listings.ts": "sha256:984b9b4b084bc8a4f6f1ea2f9aa8300ddf385522dd24a8614f764c965e8c3f1f",
-    "src/routes/api/public/properties.$id.ts": "sha256:d803a0bc039fc131cce9f81b343b97fae7b1b965ad227680161b11183e80add1",
+    "src/routes/api/public/properties.$id.ts": "sha256:83c83bc9528f7811e7b40634d425491ff5fd75f799bc33861ddccea0b3af6b37",
     "src/routes/api/public/properties.ts": "sha256:fb1cc5fe72a4c0d3929399aa3fd40490172953cace96a3b765fe86d5ecdca754",
     "src/routes/api/public/reports.ts": "sha256:35434723752baa601ed765290e2ec9ad2ea472989e629b89fac6a6f13c04fb21",
     "src/routes/api/public/version.ts": "sha256:a0e9680baf0700f6716d068920d21c470034b70aa4461ab38f1d02f25bf5c49b"
