@@ -184,6 +184,60 @@ export type Database = {
         }
         Relationships: []
       }
+      subscriptions: {
+        Row: {
+          active_until: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          active_until: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          active_until?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      mobile_money_payments: {
+        Row: {
+          amount_ugx: number
+          created_at: string
+          id: string
+          paid_at: string | null
+          phone: string
+          provider: "mtn_momo" | "airtel_money"
+          provider_status: string | null
+          status: "pending" | "successful" | "failed"
+          user_id: string
+        }
+        Insert: {
+          amount_ugx?: number
+          created_at?: string
+          id?: string
+          paid_at?: string | null
+          phone: string
+          provider: "mtn_momo" | "airtel_money"
+          provider_status?: string | null
+          status?: "pending" | "successful" | "failed"
+          user_id: string
+        }
+        Update: {
+          amount_ugx?: number
+          created_at?: string
+          id?: string
+          paid_at?: string | null
+          phone?: string
+          provider?: "mtn_momo" | "airtel_money"
+          provider_status?: string | null
+          status?: "pending" | "successful" | "failed"
+          user_id?: string
+        }
+        Relationships: []
+      }
       properties: {
         Row: {
           address: string
@@ -284,6 +338,14 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      finish_mobile_money_payment: {
+        Args: {
+          p_payment_id: string
+          p_provider_status: string
+          p_succeeded: boolean
+        }
+        Returns: string | null
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]

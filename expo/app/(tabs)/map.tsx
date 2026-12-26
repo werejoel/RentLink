@@ -344,18 +344,24 @@ export default function MapScreen() {
                           {property.area}, {property.district}
                         </Text>
                       ) : null}
-                      <View className="mt-inline flex-row items-center gap-inline self-start">
-                        <SymbolView {...symbolProps("map")} size={15} tintColor={colors.primary} />
-                        <Link
-                          href={googleMapsSearchUrl(property)}
-                          target="_blank"
-                          accessibilityRole="link"
-                          accessibilityLabel={`Open ${property.address.trim() || `${property.area}, ${property.district}`} in Google Maps`}
-                          className="text-[13px] font-semibold text-primary"
-                        >
-                          Open in Google Maps
+                      {property.isLocationUnlocked ? (
+                        <View className="mt-inline flex-row items-center gap-inline self-start">
+                          <SymbolView {...symbolProps("map")} size={15} tintColor={colors.primary} />
+                          <Link
+                            href={googleMapsSearchUrl(property)}
+                            target="_blank"
+                            accessibilityRole="link"
+                            accessibilityLabel={`Open ${property.address.trim() || `${property.area}, ${property.district}`} in Google Maps`}
+                            className="text-[13px] font-semibold text-primary"
+                          >
+                            Open in Google Maps
+                          </Link>
+                        </View>
+                      ) : (
+                        <Link href="/subscribe" className="mt-inline self-start text-[13px] font-semibold text-primary">
+                          Subscribe to view exact location
                         </Link>
-                      </View>
+                      )}
                     </View>
                   </View>
                 </View>

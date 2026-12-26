@@ -3,7 +3,8 @@ import { z } from "zod/v4";
 
 import type { TablesUpdate } from "@/integrations/supabase/types";
 import { apiDelete, apiError, apiGet, apiHandlers, apiPatch } from "@/lib/api-route";
-import { DETAIL_COLUMNS, PropertyDetail, PropertyFields, toSummary } from "@/lib/api-schemas/rentlink";
+import { PropertyDetail, PropertyFields, SUMMARY_COLUMNS, toSummary } from "@/lib/api-schemas/rentlink";
+import { canViewFullListing, loadPrivateListingFields } from "@/lib/subscriptions.server";
 
 export const Route = createFileRoute("/api/public/properties/$id")({
   server: {
@@ -14,32 +15,34 @@ export const Route = createFileRoute("/api/public/properties/$id")({
         input: z.object({ id: z.uuid() }),
         output: PropertyDetail,
         handler: async ({ input, supabase, userId }) => {
-          const { data, error } = await supabase.from("properties").select(DETAIL_COLUMNS).eq("id", input.id).maybeSingle();
+          const { data, error } = await supabase.from("properties").select(SUMMARY_COLUMNS).eq("id", input.id).maybeSingle();
           if (error) throw error;
           if (!data) throw apiError(404, "This home is no longer listed");
-          let contactPhone: string | null = null;
-          let reviewNote: string | null = null;
+          const isOwner = userId !== null && data.owner_id === userId;
+          const access = await canViewFullListing({ userId, ownerId: data.owner_id, isSample: data.is_sample });
+          const privateFields = access.allowed ? await loadPrivateListingFields(input.id) : null;
           let saved = false;
           if (userId) {
-            const [extra, favourite] = await Promise.all([
-              supabase.from("properties").select("contact_phone, review_note").eq("id", input.id).maybeSingle(),
-              supabase.from("favourites").select("property_id").eq("user_id", userId).eq("property_id", input.id).maybeSingle(),
-            ]);
-            if (extra.error) throw extra.error;
+            const favourite = await supabase
+              .from("favourites")
+              .select("property_id")
+              .eq("user_id", userId)
+              .eq("property_id", input.id)
+              .maybeSingle();
             if (favourite.error) throw favourite.error;
-            contactPhone = extra.data?.contact_phone ?? null;
-            reviewNote = data.owner_id === userId ? (extra.data?.review_note ?? null) : null;
             saved = Boolean(favourite.data);
           }
           return {
             ...toSummary(data, saved),
-            description: data.description,
-            address: data.address,
-            amenities: data.amenities,
+            description: privateFields?.description ?? "",
+            address: privateFields?.address ?? "",
+            amenities: privateFields?.amenities ?? [],
             imageUrls: data.image_urls,
-            contactPhone,
-            isOwner: userId !== null && data.owner_id === userId,
-            reviewNote,
+            contactPhone: access.allowed && !data.is_sample ? (privateFields?.contact_phone ?? null) : null,
+            isOwner,
+            isUnlocked: access.allowed,
+            accessExpiresAt: access.activeUntil,
+            reviewNote: isOwner ? (privateFields?.review_note ?? null) : null,
           };
         },
       }),

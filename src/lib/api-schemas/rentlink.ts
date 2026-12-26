@@ -33,6 +33,8 @@ export const PropertyDetail = PropertySummary.extend({
   // Only sent to signed-in people.
   contactPhone: z.string().nullable(),
   isOwner: z.boolean(),
+  isUnlocked: z.boolean(),
+  accessExpiresAt: timestamp.nullable(),
   reviewNote: z.string().nullable(),
 });
 
@@ -40,6 +42,7 @@ export const MapProperty = PropertySummary.extend({
   address: z.string(),
   latitude: z.number().min(-90).max(90).nullable(),
   longitude: z.number().min(-180).max(180).nullable(),
+  isLocationUnlocked: z.boolean(),
 });
 
 export const OwnListing = PropertySummary.extend({ reviewNote: z.string().nullable() });
@@ -74,8 +77,6 @@ export const PropertyFields = z.object({
 
 export const SUMMARY_COLUMNS =
   "id, owner_id, title, property_type, price_ugx, bedrooms, bathrooms, area, district, image_urls, status, is_verified, is_sample, created_at" as const;
-export const DETAIL_COLUMNS =
-  "id, owner_id, title, description, address, amenities, property_type, price_ugx, bedrooms, bathrooms, area, district, image_urls, status, is_verified, is_sample, created_at" as const;
 
 export interface SummaryRow {
   id: string;

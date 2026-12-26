@@ -98,6 +98,69 @@
       }
     },
     {
+      "name": "createMobileMoneyPayment",
+      "method": "POST",
+      "path": "/api/public/payments",
+      "file": "src/routes/api/public/payments.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "provider": {
+            "type": "string",
+            "enum": [
+              "mtn_momo",
+              "airtel_money"
+            ]
+          },
+          "phone": {
+            "type": "string",
+            "minLength": 7,
+            "maxLength": 24
+          }
+        },
+        "required": [
+          "provider",
+          "phone"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "status": {
+            "type": "string",
+            "const": "pending"
+          },
+          "amountUgx": {
+            "type": "number",
+            "const": 12000
+          },
+          "days": {
+            "type": "number",
+            "const": 7
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "amountUgx",
+          "days",
+          "message"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "createProperty",
       "method": "POST",
       "path": "/api/public/properties",
@@ -368,6 +431,102 @@
       }
     },
     {
+      "name": "getMobileMoneyPaymentStatus",
+      "method": "GET",
+      "path": "/api/public/payment-status",
+      "file": "src/routes/api/public/payment-status.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "successful",
+              "failed"
+            ]
+          },
+          "activeUntil": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "status",
+          "activeUntil"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "getMySubscription",
+      "method": "GET",
+      "path": "/api/public/subscription",
+      "file": "src/routes/api/public/subscription.ts",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "active": {
+            "type": "boolean"
+          },
+          "activeUntil": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "priceUgx": {
+            "type": "number",
+            "const": 12000
+          },
+          "days": {
+            "type": "number",
+            "const": 7
+          }
+        },
+        "required": [
+          "active",
+          "activeUntil",
+          "priceUgx",
+          "days"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "getProperty",
       "method": "GET",
       "path": "/api/public/properties/$id",
@@ -490,6 +649,21 @@
           "isOwner": {
             "type": "boolean"
           },
+          "isUnlocked": {
+            "type": "boolean"
+          },
+          "accessExpiresAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "reviewNote": {
             "type": [
               "string",
@@ -518,6 +692,8 @@
           "imageUrls",
           "contactPhone",
           "isOwner",
+          "isUnlocked",
+          "accessExpiresAt",
           "reviewNote"
         ],
         "additionalProperties": false
@@ -762,6 +938,9 @@
                       "type": "null"
                     }
                   ]
+                },
+                "isLocationUnlocked": {
+                  "type": "boolean"
                 }
               },
               "required": [
@@ -781,7 +960,8 @@
                 "createdAt",
                 "address",
                 "latitude",
-                "longitude"
+                "longitude",
+                "isLocationUnlocked"
               ],
               "additionalProperties": false
             }
@@ -1762,12 +1942,15 @@
     "src/routes/api/public/enquiries.received.ts": "sha256:e1425d090a485a528b3c3c0dee7155c8b5a394aabe949176e160af054c08c8d3",
     "src/routes/api/public/enquiries.ts": "sha256:4b9c2f8b9b9d47117a0c9304f0481683b0bb53f9621160b2bfde7a32f04361f8",
     "src/routes/api/public/favourites.ts": "sha256:1ec97b51412624ee2e627752981401ff2a717f7b8588ae022a736e0b2689e4bb",
-    "src/routes/api/public/map-properties.ts": "sha256:8417400fe54ee3218be198788624b52da7b0fab8f3d6cf7d9e120fa9879c4b70",
+    "src/routes/api/public/map-properties.ts": "sha256:d5d8a58fe1f3ffbf581367fe129683c2543fca0618d6b5e8014efae9b838a735",
     "src/routes/api/public/me.ts": "sha256:6da576ddb74fec868bb718eae406fe0bb7f4138ff6803614bb42150ffcce255c",
     "src/routes/api/public/my-listings.ts": "sha256:0681b8da1efe0a3a0559978dcb225e98edb94e05a6a6a2f254cda51dc5dcc2b1",
-    "src/routes/api/public/properties.$id.ts": "sha256:6b19b42aa262f04635afdff7574c7a9673058093c70a7f456ee54c84125da528",
+    "src/routes/api/public/payment-status.ts": "sha256:87117a95b0bae1110be160a7a48cb3fbcff44d177e49478b4b1c927caec6a9d6",
+    "src/routes/api/public/payments.ts": "sha256:9c4be50a08d234501528b78d913ceede26ea782aef9e8d99257c817e74c14e2d",
+    "src/routes/api/public/properties.$id.ts": "sha256:e3b0a2f22b5b914dbb4876a09d1d43a36e1bfa5836a6ade118cdbc4f810fc31a",
     "src/routes/api/public/properties.ts": "sha256:67711215751ceee30948835264e267a2e0c6cc7698a6c1a4ba76e664082628e8",
     "src/routes/api/public/reports.ts": "sha256:24d3112ff58a12668bd67b03f505e3378c443445b2763194df545ffcd5383d23",
+    "src/routes/api/public/subscription.ts": "sha256:e5d09c2daa11f857c39b0e514152b5f4ea285fb967d0aada005b7c8d666a77b4",
     "src/routes/api/public/version.ts": "sha256:54e4a545753a66914b996aabf2cfaedb5b12d071eda3217a67b631e5053dea0a"
   }
 }

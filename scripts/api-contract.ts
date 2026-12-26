@@ -8,6 +8,7 @@ import { createHash } from "node:crypto";
 import { existsSync, readFileSync, realpathSync } from "node:fs";
 import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
+import * as prettier from "prettier";
 import * as vite from "vite";
 import { z } from "zod/v4";
 
@@ -668,9 +669,14 @@ export async function generateApiContract(
     throw new ContractError("no phone app: neither expo/package.json nor mobile/package.json declares expo");
   const contract = await buildContract(root, load, options.sources, options.loaded);
   if (options.settled && !options.settled(Object.keys(contract.sources))) throw new SourcesChangedError();
+  const clientPath = path.join(root, phoneApp, "lib", "api.gen.ts");
+  const prettierOptions = (await prettier.resolveConfig(clientPath)) ?? {};
   const files: Record<string, string> = {
     [`${phoneApp}/lib/api-contract.json`]: JSON.stringify(contract, null, 2) + "\n",
-    [`${phoneApp}/lib/api.gen.ts`]: await renderClient(contract),
+    [`${phoneApp}/lib/api.gen.ts`]: await prettier.format(await renderClient(contract), {
+      ...prettierOptions,
+      filepath: clientPath,
+    }),
   };
   const changed: string[] = [];
   for (const [relative, content] of Object.entries(files)) {

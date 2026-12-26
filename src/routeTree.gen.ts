@@ -15,8 +15,11 @@ import { Route as ApiPublicFavouritesRouteImport } from './routes/api/public/fav
 import { Route as ApiPublicMapPropertiesRouteImport } from './routes/api/public/map-properties'
 import { Route as ApiPublicMeRouteImport } from './routes/api/public/me'
 import { Route as ApiPublicMyListingsRouteImport } from './routes/api/public/my-listings'
+import { Route as ApiPublicPaymentStatusRouteImport } from './routes/api/public/payment-status'
+import { Route as ApiPublicPaymentsRouteImport } from './routes/api/public/payments'
 import { Route as ApiPublicPropertiesRouteImport } from './routes/api/public/properties'
 import { Route as ApiPublicReportsRouteImport } from './routes/api/public/reports'
+import { Route as ApiPublicSubscriptionRouteImport } from './routes/api/public/subscription'
 import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
 import { Route as ApiPublicAdminReviewRouteImport } from './routes/api/public/admin.review'
 import { Route as ApiPublicEnquiriesIdRouteImport } from './routes/api/public/enquiries.$id'
@@ -54,6 +57,16 @@ const ApiPublicMyListingsRoute = ApiPublicMyListingsRouteImport.update({
   path: '/api/public/my-listings',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicPaymentStatusRoute = ApiPublicPaymentStatusRouteImport.update({
+  id: '/api/public/payment-status',
+  path: '/api/public/payment-status',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicPaymentsRoute = ApiPublicPaymentsRouteImport.update({
+  id: '/api/public/payments',
+  path: '/api/public/payments',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicPropertiesRoute = ApiPublicPropertiesRouteImport.update({
   id: '/api/public/properties',
   path: '/api/public/properties',
@@ -62,6 +75,11 @@ const ApiPublicPropertiesRoute = ApiPublicPropertiesRouteImport.update({
 const ApiPublicReportsRoute = ApiPublicReportsRouteImport.update({
   id: '/api/public/reports',
   path: '/api/public/reports',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicSubscriptionRoute = ApiPublicSubscriptionRouteImport.update({
+  id: '/api/public/subscription',
+  path: '/api/public/subscription',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicVersionRoute = ApiPublicVersionRouteImport.update({
@@ -104,8 +122,11 @@ export interface FileRoutesByFullPath {
   '/api/public/map-properties': typeof ApiPublicMapPropertiesRoute
   '/api/public/me': typeof ApiPublicMeRoute
   '/api/public/my-listings': typeof ApiPublicMyListingsRoute
+  '/api/public/payment-status': typeof ApiPublicPaymentStatusRoute
+  '/api/public/payments': typeof ApiPublicPaymentsRoute
   '/api/public/properties': typeof ApiPublicPropertiesRouteWithChildren
   '/api/public/reports': typeof ApiPublicReportsRoute
+  '/api/public/subscription': typeof ApiPublicSubscriptionRoute
   '/api/public/version': typeof ApiPublicVersionRoute
   '/api/public/admin/review': typeof ApiPublicAdminReviewRoute
   '/api/public/enquiries/$id': typeof ApiPublicEnquiriesIdRoute
@@ -120,8 +141,11 @@ export interface FileRoutesByTo {
   '/api/public/map-properties': typeof ApiPublicMapPropertiesRoute
   '/api/public/me': typeof ApiPublicMeRoute
   '/api/public/my-listings': typeof ApiPublicMyListingsRoute
+  '/api/public/payment-status': typeof ApiPublicPaymentStatusRoute
+  '/api/public/payments': typeof ApiPublicPaymentsRoute
   '/api/public/properties': typeof ApiPublicPropertiesRouteWithChildren
   '/api/public/reports': typeof ApiPublicReportsRoute
+  '/api/public/subscription': typeof ApiPublicSubscriptionRoute
   '/api/public/version': typeof ApiPublicVersionRoute
   '/api/public/admin/review': typeof ApiPublicAdminReviewRoute
   '/api/public/enquiries/$id': typeof ApiPublicEnquiriesIdRoute
@@ -137,8 +161,11 @@ export interface FileRoutesById {
   '/api/public/map-properties': typeof ApiPublicMapPropertiesRoute
   '/api/public/me': typeof ApiPublicMeRoute
   '/api/public/my-listings': typeof ApiPublicMyListingsRoute
+  '/api/public/payment-status': typeof ApiPublicPaymentStatusRoute
+  '/api/public/payments': typeof ApiPublicPaymentsRoute
   '/api/public/properties': typeof ApiPublicPropertiesRouteWithChildren
   '/api/public/reports': typeof ApiPublicReportsRoute
+  '/api/public/subscription': typeof ApiPublicSubscriptionRoute
   '/api/public/version': typeof ApiPublicVersionRoute
   '/api/public/admin/review': typeof ApiPublicAdminReviewRoute
   '/api/public/enquiries/$id': typeof ApiPublicEnquiriesIdRoute
@@ -155,8 +182,11 @@ export interface FileRouteTypes {
     | '/api/public/map-properties'
     | '/api/public/me'
     | '/api/public/my-listings'
+    | '/api/public/payment-status'
+    | '/api/public/payments'
     | '/api/public/properties'
     | '/api/public/reports'
+    | '/api/public/subscription'
     | '/api/public/version'
     | '/api/public/admin/review'
     | '/api/public/enquiries/$id'
@@ -171,8 +201,11 @@ export interface FileRouteTypes {
     | '/api/public/map-properties'
     | '/api/public/me'
     | '/api/public/my-listings'
+    | '/api/public/payment-status'
+    | '/api/public/payments'
     | '/api/public/properties'
     | '/api/public/reports'
+    | '/api/public/subscription'
     | '/api/public/version'
     | '/api/public/admin/review'
     | '/api/public/enquiries/$id'
@@ -187,8 +220,11 @@ export interface FileRouteTypes {
     | '/api/public/map-properties'
     | '/api/public/me'
     | '/api/public/my-listings'
+    | '/api/public/payment-status'
+    | '/api/public/payments'
     | '/api/public/properties'
     | '/api/public/reports'
+    | '/api/public/subscription'
     | '/api/public/version'
     | '/api/public/admin/review'
     | '/api/public/enquiries/$id'
@@ -204,8 +240,11 @@ export interface RootRouteChildren {
   ApiPublicMapPropertiesRoute: typeof ApiPublicMapPropertiesRoute
   ApiPublicMeRoute: typeof ApiPublicMeRoute
   ApiPublicMyListingsRoute: typeof ApiPublicMyListingsRoute
+  ApiPublicPaymentStatusRoute: typeof ApiPublicPaymentStatusRoute
+  ApiPublicPaymentsRoute: typeof ApiPublicPaymentsRoute
   ApiPublicPropertiesRoute: typeof ApiPublicPropertiesRouteWithChildren
   ApiPublicReportsRoute: typeof ApiPublicReportsRoute
+  ApiPublicSubscriptionRoute: typeof ApiPublicSubscriptionRoute
   ApiPublicVersionRoute: typeof ApiPublicVersionRoute
   ApiPublicAdminReviewRoute: typeof ApiPublicAdminReviewRoute
   ApiPublicAdminPropertiesIdRoute: typeof ApiPublicAdminPropertiesIdRoute
@@ -255,6 +294,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicMyListingsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/payment-status': {
+      id: '/api/public/payment-status'
+      path: '/api/public/payment-status'
+      fullPath: '/api/public/payment-status'
+      preLoaderRoute: typeof ApiPublicPaymentStatusRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/payments': {
+      id: '/api/public/payments'
+      path: '/api/public/payments'
+      fullPath: '/api/public/payments'
+      preLoaderRoute: typeof ApiPublicPaymentsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/properties': {
       id: '/api/public/properties'
       path: '/api/public/properties'
@@ -267,6 +320,13 @@ declare module '@tanstack/react-router' {
       path: '/api/public/reports'
       fullPath: '/api/public/reports'
       preLoaderRoute: typeof ApiPublicReportsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/subscription': {
+      id: '/api/public/subscription'
+      path: '/api/public/subscription'
+      fullPath: '/api/public/subscription'
+      preLoaderRoute: typeof ApiPublicSubscriptionRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/version': {
@@ -345,8 +405,11 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicMapPropertiesRoute: ApiPublicMapPropertiesRoute,
   ApiPublicMeRoute: ApiPublicMeRoute,
   ApiPublicMyListingsRoute: ApiPublicMyListingsRoute,
+  ApiPublicPaymentStatusRoute: ApiPublicPaymentStatusRoute,
+  ApiPublicPaymentsRoute: ApiPublicPaymentsRoute,
   ApiPublicPropertiesRoute: ApiPublicPropertiesRouteWithChildren,
   ApiPublicReportsRoute: ApiPublicReportsRoute,
+  ApiPublicSubscriptionRoute: ApiPublicSubscriptionRoute,
   ApiPublicVersionRoute: ApiPublicVersionRoute,
   ApiPublicAdminReviewRoute: ApiPublicAdminReviewRoute,
   ApiPublicAdminPropertiesIdRoute: ApiPublicAdminPropertiesIdRoute,

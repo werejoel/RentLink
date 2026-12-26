@@ -19,7 +19,8 @@ interface EnumShape {
 function _knownEnums(value: unknown, shape: EnumShape): unknown {
   if (shape.enum) return shape.enum.includes(value) ? value : UNKNOWN_ENUM_VALUE;
   if (shape.anyOf) {
-    const branch = shape.anyOf[value === null ? "null" : Array.isArray(value) ? "array" : typeof value];
+    const branch =
+      shape.anyOf[value === null ? "null" : Array.isArray(value) ? "array" : typeof value];
     return branch ? _knownEnums(value, branch) : value;
   }
   if (Array.isArray(value)) {
@@ -29,7 +30,8 @@ function _knownEnums(value: unknown, shape: EnumShape): unknown {
   if (value !== null && typeof value === "object" && shape.props) {
     const record = value as Record<string, unknown>;
     for (const [key, prop] of Object.entries(shape.props)) {
-      if (Object.prototype.hasOwnProperty.call(record, key)) record[key] = _knownEnums(record[key], prop);
+      if (Object.prototype.hasOwnProperty.call(record, key))
+        record[key] = _knownEnums(record[key], prop);
     }
   }
   return value;
@@ -56,6 +58,34 @@ export interface CreateEnquiryOutput {
 }
 export function createEnquiry(input: CreateEnquiryInput): Promise<CreateEnquiryOutput> {
   return api.post<CreateEnquiryOutput>(`/api/public/enquiries`, input);
+}
+
+export interface CreateMobileMoneyPaymentInput {
+  provider: "mtn_momo" | "airtel_money";
+  phone: string;
+}
+export interface CreateMobileMoneyPaymentOutput {
+  id: string;
+  status: "pending" | "__unknown__";
+  amountUgx: 12000 | "__unknown__";
+  days: 7 | "__unknown__";
+  message: string;
+}
+export function createMobileMoneyPayment(
+  input: CreateMobileMoneyPaymentInput,
+): Promise<CreateMobileMoneyPaymentOutput> {
+  return api
+    .post<CreateMobileMoneyPaymentOutput>(`/api/public/payments`, input)
+    .then(
+      (data) =>
+        _knownEnums(data, {
+          props: {
+            status: { enum: ["pending"] },
+            amountUgx: { enum: [12000] },
+            days: { enum: [7] },
+          },
+        }) as CreateMobileMoneyPaymentOutput,
+    );
 }
 
 export interface CreatePropertyInput {
@@ -109,7 +139,11 @@ export interface DeletePropertyOutput {
 }
 export function deleteProperty(input: DeletePropertyInput): Promise<DeletePropertyOutput> {
   const { id, ...rest } = input;
-  return api.delete<DeletePropertyOutput>(`/api/public/properties/${encodeURIComponent(String(id))}` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
+  return api.delete<DeletePropertyOutput>(
+    `/api/public/properties/${encodeURIComponent(String(id))}` +
+      "?input=" +
+      encodeURIComponent(JSON.stringify(rest)),
+  );
 }
 
 export interface GetMeOutput {
@@ -119,7 +153,53 @@ export interface GetMeOutput {
   roles: ("tenant" | "landlord" | "agent" | "admin" | "__unknown__")[];
 }
 export function getMe(): Promise<GetMeOutput> {
-  return api.get<GetMeOutput>(`/api/public/me`).then((data) => _knownEnums(data, {"props":{"roles":{"items":{"enum":["tenant","landlord","agent","admin"]}}}}) as GetMeOutput);
+  return api
+    .get<GetMeOutput>(`/api/public/me`)
+    .then(
+      (data) =>
+        _knownEnums(data, {
+          props: { roles: { items: { enum: ["tenant", "landlord", "agent", "admin"] } } },
+        }) as GetMeOutput,
+    );
+}
+
+export interface GetMobileMoneyPaymentStatusInput {
+  id: string;
+}
+export interface GetMobileMoneyPaymentStatusOutput {
+  status: "pending" | "successful" | "failed" | "__unknown__";
+  activeUntil: string | null;
+}
+export function getMobileMoneyPaymentStatus(
+  input: GetMobileMoneyPaymentStatusInput,
+): Promise<GetMobileMoneyPaymentStatusOutput> {
+  return api
+    .get<GetMobileMoneyPaymentStatusOutput>(
+      `/api/public/payment-status` + "?input=" + encodeURIComponent(JSON.stringify(input)),
+    )
+    .then(
+      (data) =>
+        _knownEnums(data, {
+          props: { status: { enum: ["pending", "successful", "failed"] } },
+        }) as GetMobileMoneyPaymentStatusOutput,
+    );
+}
+
+export interface GetMySubscriptionOutput {
+  active: boolean;
+  activeUntil: string | null;
+  priceUgx: 12000 | "__unknown__";
+  days: 7 | "__unknown__";
+}
+export function getMySubscription(): Promise<GetMySubscriptionOutput> {
+  return api
+    .get<GetMySubscriptionOutput>(`/api/public/subscription`)
+    .then(
+      (data) =>
+        _knownEnums(data, {
+          props: { priceUgx: { enum: [12000] }, days: { enum: [7] } },
+        }) as GetMySubscriptionOutput,
+    );
 }
 
 export interface GetPropertyInput {
@@ -128,14 +208,23 @@ export interface GetPropertyInput {
 export interface GetPropertyOutput {
   id: string;
   title: string;
-  propertyType: "apartment" | "house" | "studio" | "single_room" | "hostel" | "commercial" | "__unknown__";
+  propertyType:
+    "apartment" | "house" | "studio" | "single_room" | "hostel" | "commercial" | "__unknown__";
   priceUgx: number;
   bedrooms: number;
   bathrooms: number;
   area: string;
   district: string;
   imageUrl: string | null;
-  status: "draft" | "under_review" | "available" | "reserved" | "occupied" | "rejected" | "suspended" | "__unknown__";
+  status:
+    | "draft"
+    | "under_review"
+    | "available"
+    | "reserved"
+    | "occupied"
+    | "rejected"
+    | "suspended"
+    | "__unknown__";
   isVerified: boolean;
   isSample: boolean;
   saved: boolean;
@@ -146,25 +235,62 @@ export interface GetPropertyOutput {
   imageUrls: string[];
   contactPhone: string | null;
   isOwner: boolean;
+  isUnlocked: boolean;
+  accessExpiresAt: string | null;
   reviewNote: string | null;
 }
 export function getProperty(input: GetPropertyInput): Promise<GetPropertyOutput> {
   const { id, ...rest } = input;
-  return api.get<GetPropertyOutput>(`/api/public/properties/${encodeURIComponent(String(id))}` + "?input=" + encodeURIComponent(JSON.stringify(rest))).then((data) => _knownEnums(data, {"props":{"propertyType":{"enum":["apartment","house","studio","single_room","hostel","commercial"]},"status":{"enum":["draft","under_review","available","reserved","occupied","rejected","suspended"]}}}) as GetPropertyOutput);
+  return api
+    .get<GetPropertyOutput>(
+      `/api/public/properties/${encodeURIComponent(String(id))}` +
+        "?input=" +
+        encodeURIComponent(JSON.stringify(rest)),
+    )
+    .then(
+      (data) =>
+        _knownEnums(data, {
+          props: {
+            propertyType: {
+              enum: ["apartment", "house", "studio", "single_room", "hostel", "commercial"],
+            },
+            status: {
+              enum: [
+                "draft",
+                "under_review",
+                "available",
+                "reserved",
+                "occupied",
+                "rejected",
+                "suspended",
+              ],
+            },
+          },
+        }) as GetPropertyOutput,
+    );
 }
 
 export interface ListFavouritesOutput {
   properties: {
     id: string;
     title: string;
-    propertyType: "apartment" | "house" | "studio" | "single_room" | "hostel" | "commercial" | "__unknown__";
+    propertyType:
+      "apartment" | "house" | "studio" | "single_room" | "hostel" | "commercial" | "__unknown__";
     priceUgx: number;
     bedrooms: number;
     bathrooms: number;
     area: string;
     district: string;
     imageUrl: string | null;
-    status: "draft" | "under_review" | "available" | "reserved" | "occupied" | "rejected" | "suspended" | "__unknown__";
+    status:
+      | "draft"
+      | "under_review"
+      | "available"
+      | "reserved"
+      | "occupied"
+      | "rejected"
+      | "suspended"
+      | "__unknown__";
     isVerified: boolean;
     isSample: boolean;
     saved: boolean;
@@ -172,7 +298,35 @@ export interface ListFavouritesOutput {
   }[];
 }
 export function listFavourites(): Promise<ListFavouritesOutput> {
-  return api.get<ListFavouritesOutput>(`/api/public/favourites`).then((data) => _knownEnums(data, {"props":{"properties":{"items":{"props":{"propertyType":{"enum":["apartment","house","studio","single_room","hostel","commercial"]},"status":{"enum":["draft","under_review","available","reserved","occupied","rejected","suspended"]}}}}}}) as ListFavouritesOutput);
+  return api
+    .get<ListFavouritesOutput>(`/api/public/favourites`)
+    .then(
+      (data) =>
+        _knownEnums(data, {
+          props: {
+            properties: {
+              items: {
+                props: {
+                  propertyType: {
+                    enum: ["apartment", "house", "studio", "single_room", "hostel", "commercial"],
+                  },
+                  status: {
+                    enum: [
+                      "draft",
+                      "under_review",
+                      "available",
+                      "reserved",
+                      "occupied",
+                      "rejected",
+                      "suspended",
+                    ],
+                  },
+                },
+              },
+            },
+          },
+        }) as ListFavouritesOutput,
+    );
 }
 
 export interface ListMapPropertiesInput {
@@ -182,14 +336,23 @@ export interface ListMapPropertiesOutput {
   properties: {
     id: string;
     title: string;
-    propertyType: "apartment" | "house" | "studio" | "single_room" | "hostel" | "commercial" | "__unknown__";
+    propertyType:
+      "apartment" | "house" | "studio" | "single_room" | "hostel" | "commercial" | "__unknown__";
     priceUgx: number;
     bedrooms: number;
     bathrooms: number;
     area: string;
     district: string;
     imageUrl: string | null;
-    status: "draft" | "under_review" | "available" | "reserved" | "occupied" | "rejected" | "suspended" | "__unknown__";
+    status:
+      | "draft"
+      | "under_review"
+      | "available"
+      | "reserved"
+      | "occupied"
+      | "rejected"
+      | "suspended"
+      | "__unknown__";
     isVerified: boolean;
     isSample: boolean;
     saved: boolean;
@@ -197,11 +360,44 @@ export interface ListMapPropertiesOutput {
     address: string;
     latitude: number | null;
     longitude: number | null;
+    isLocationUnlocked: boolean;
   }[];
   nextOffset: number | null;
 }
-export function listMapProperties(input: ListMapPropertiesInput = {}): Promise<ListMapPropertiesOutput> {
-  return api.get<ListMapPropertiesOutput>(`/api/public/map-properties` + "?input=" + encodeURIComponent(JSON.stringify(input))).then((data) => _knownEnums(data, {"props":{"properties":{"items":{"props":{"propertyType":{"enum":["apartment","house","studio","single_room","hostel","commercial"]},"status":{"enum":["draft","under_review","available","reserved","occupied","rejected","suspended"]}}}}}}) as ListMapPropertiesOutput);
+export function listMapProperties(
+  input: ListMapPropertiesInput = {},
+): Promise<ListMapPropertiesOutput> {
+  return api
+    .get<ListMapPropertiesOutput>(
+      `/api/public/map-properties` + "?input=" + encodeURIComponent(JSON.stringify(input)),
+    )
+    .then(
+      (data) =>
+        _knownEnums(data, {
+          props: {
+            properties: {
+              items: {
+                props: {
+                  propertyType: {
+                    enum: ["apartment", "house", "studio", "single_room", "hostel", "commercial"],
+                  },
+                  status: {
+                    enum: [
+                      "draft",
+                      "under_review",
+                      "available",
+                      "reserved",
+                      "occupied",
+                      "rejected",
+                      "suspended",
+                    ],
+                  },
+                },
+              },
+            },
+          },
+        }) as ListMapPropertiesOutput,
+    );
 }
 
 export interface ListMyEnquiriesOutput {
@@ -220,21 +416,39 @@ export interface ListMyEnquiriesOutput {
   }[];
 }
 export function listMyEnquiries(): Promise<ListMyEnquiriesOutput> {
-  return api.get<ListMyEnquiriesOutput>(`/api/public/enquiries`).then((data) => _knownEnums(data, {"props":{"enquiries":{"items":{"props":{"status":{"enum":["new","responded","closed"]}}}}}}) as ListMyEnquiriesOutput);
+  return api
+    .get<ListMyEnquiriesOutput>(`/api/public/enquiries`)
+    .then(
+      (data) =>
+        _knownEnums(data, {
+          props: {
+            enquiries: { items: { props: { status: { enum: ["new", "responded", "closed"] } } } },
+          },
+        }) as ListMyEnquiriesOutput,
+    );
 }
 
 export interface ListMyListingsOutput {
   properties: {
     id: string;
     title: string;
-    propertyType: "apartment" | "house" | "studio" | "single_room" | "hostel" | "commercial" | "__unknown__";
+    propertyType:
+      "apartment" | "house" | "studio" | "single_room" | "hostel" | "commercial" | "__unknown__";
     priceUgx: number;
     bedrooms: number;
     bathrooms: number;
     area: string;
     district: string;
     imageUrl: string | null;
-    status: "draft" | "under_review" | "available" | "reserved" | "occupied" | "rejected" | "suspended" | "__unknown__";
+    status:
+      | "draft"
+      | "under_review"
+      | "available"
+      | "reserved"
+      | "occupied"
+      | "rejected"
+      | "suspended"
+      | "__unknown__";
     isVerified: boolean;
     isSample: boolean;
     saved: boolean;
@@ -243,7 +457,35 @@ export interface ListMyListingsOutput {
   }[];
 }
 export function listMyListings(): Promise<ListMyListingsOutput> {
-  return api.get<ListMyListingsOutput>(`/api/public/my-listings`).then((data) => _knownEnums(data, {"props":{"properties":{"items":{"props":{"propertyType":{"enum":["apartment","house","studio","single_room","hostel","commercial"]},"status":{"enum":["draft","under_review","available","reserved","occupied","rejected","suspended"]}}}}}}) as ListMyListingsOutput);
+  return api
+    .get<ListMyListingsOutput>(`/api/public/my-listings`)
+    .then(
+      (data) =>
+        _knownEnums(data, {
+          props: {
+            properties: {
+              items: {
+                props: {
+                  propertyType: {
+                    enum: ["apartment", "house", "studio", "single_room", "hostel", "commercial"],
+                  },
+                  status: {
+                    enum: [
+                      "draft",
+                      "under_review",
+                      "available",
+                      "reserved",
+                      "occupied",
+                      "rejected",
+                      "suspended",
+                    ],
+                  },
+                },
+              },
+            },
+          },
+        }) as ListMyListingsOutput,
+    );
 }
 
 export interface ListPropertiesInput {
@@ -260,14 +502,23 @@ export interface ListPropertiesOutput {
   properties: {
     id: string;
     title: string;
-    propertyType: "apartment" | "house" | "studio" | "single_room" | "hostel" | "commercial" | "__unknown__";
+    propertyType:
+      "apartment" | "house" | "studio" | "single_room" | "hostel" | "commercial" | "__unknown__";
     priceUgx: number;
     bedrooms: number;
     bathrooms: number;
     area: string;
     district: string;
     imageUrl: string | null;
-    status: "draft" | "under_review" | "available" | "reserved" | "occupied" | "rejected" | "suspended" | "__unknown__";
+    status:
+      | "draft"
+      | "under_review"
+      | "available"
+      | "reserved"
+      | "occupied"
+      | "rejected"
+      | "suspended"
+      | "__unknown__";
     isVerified: boolean;
     isSample: boolean;
     saved: boolean;
@@ -276,7 +527,37 @@ export interface ListPropertiesOutput {
   nextOffset: number | null;
 }
 export function listProperties(input: ListPropertiesInput = {}): Promise<ListPropertiesOutput> {
-  return api.get<ListPropertiesOutput>(`/api/public/properties` + "?input=" + encodeURIComponent(JSON.stringify(input))).then((data) => _knownEnums(data, {"props":{"properties":{"items":{"props":{"propertyType":{"enum":["apartment","house","studio","single_room","hostel","commercial"]},"status":{"enum":["draft","under_review","available","reserved","occupied","rejected","suspended"]}}}}}}) as ListPropertiesOutput);
+  return api
+    .get<ListPropertiesOutput>(
+      `/api/public/properties` + "?input=" + encodeURIComponent(JSON.stringify(input)),
+    )
+    .then(
+      (data) =>
+        _knownEnums(data, {
+          props: {
+            properties: {
+              items: {
+                props: {
+                  propertyType: {
+                    enum: ["apartment", "house", "studio", "single_room", "hostel", "commercial"],
+                  },
+                  status: {
+                    enum: [
+                      "draft",
+                      "under_review",
+                      "available",
+                      "reserved",
+                      "occupied",
+                      "rejected",
+                      "suspended",
+                    ],
+                  },
+                },
+              },
+            },
+          },
+        }) as ListPropertiesOutput,
+    );
 }
 
 export interface ListReceivedEnquiriesOutput {
@@ -295,21 +576,39 @@ export interface ListReceivedEnquiriesOutput {
   }[];
 }
 export function listReceivedEnquiries(): Promise<ListReceivedEnquiriesOutput> {
-  return api.get<ListReceivedEnquiriesOutput>(`/api/public/enquiries/received`).then((data) => _knownEnums(data, {"props":{"enquiries":{"items":{"props":{"status":{"enum":["new","responded","closed"]}}}}}}) as ListReceivedEnquiriesOutput);
+  return api
+    .get<ListReceivedEnquiriesOutput>(`/api/public/enquiries/received`)
+    .then(
+      (data) =>
+        _knownEnums(data, {
+          props: {
+            enquiries: { items: { props: { status: { enum: ["new", "responded", "closed"] } } } },
+          },
+        }) as ListReceivedEnquiriesOutput,
+    );
 }
 
 export interface ListReviewQueueOutput {
   properties: {
     id: string;
     title: string;
-    propertyType: "apartment" | "house" | "studio" | "single_room" | "hostel" | "commercial" | "__unknown__";
+    propertyType:
+      "apartment" | "house" | "studio" | "single_room" | "hostel" | "commercial" | "__unknown__";
     priceUgx: number;
     bedrooms: number;
     bathrooms: number;
     area: string;
     district: string;
     imageUrl: string | null;
-    status: "draft" | "under_review" | "available" | "reserved" | "occupied" | "rejected" | "suspended" | "__unknown__";
+    status:
+      | "draft"
+      | "under_review"
+      | "available"
+      | "reserved"
+      | "occupied"
+      | "rejected"
+      | "suspended"
+      | "__unknown__";
     isVerified: boolean;
     isSample: boolean;
     saved: boolean;
@@ -318,7 +617,35 @@ export interface ListReviewQueueOutput {
   openReports: number;
 }
 export function listReviewQueue(): Promise<ListReviewQueueOutput> {
-  return api.get<ListReviewQueueOutput>(`/api/public/admin/review`).then((data) => _knownEnums(data, {"props":{"properties":{"items":{"props":{"propertyType":{"enum":["apartment","house","studio","single_room","hostel","commercial"]},"status":{"enum":["draft","under_review","available","reserved","occupied","rejected","suspended"]}}}}}}) as ListReviewQueueOutput);
+  return api
+    .get<ListReviewQueueOutput>(`/api/public/admin/review`)
+    .then(
+      (data) =>
+        _knownEnums(data, {
+          props: {
+            properties: {
+              items: {
+                props: {
+                  propertyType: {
+                    enum: ["apartment", "house", "studio", "single_room", "hostel", "commercial"],
+                  },
+                  status: {
+                    enum: [
+                      "draft",
+                      "under_review",
+                      "available",
+                      "reserved",
+                      "occupied",
+                      "rejected",
+                      "suspended",
+                    ],
+                  },
+                },
+              },
+            },
+          },
+        }) as ListReviewQueueOutput,
+    );
 }
 
 export interface ModeratePropertyInput {
@@ -328,11 +655,41 @@ export interface ModeratePropertyInput {
 }
 export interface ModeratePropertyOutput {
   id: string;
-  status: "draft" | "under_review" | "available" | "reserved" | "occupied" | "rejected" | "suspended" | "__unknown__";
+  status:
+    | "draft"
+    | "under_review"
+    | "available"
+    | "reserved"
+    | "occupied"
+    | "rejected"
+    | "suspended"
+    | "__unknown__";
 }
 export function moderateProperty(input: ModeratePropertyInput): Promise<ModeratePropertyOutput> {
   const { id, ...rest } = input;
-  return api.patch<ModeratePropertyOutput>(`/api/public/admin/properties/${encodeURIComponent(String(id))}`, rest).then((data) => _knownEnums(data, {"props":{"status":{"enum":["draft","under_review","available","reserved","occupied","rejected","suspended"]}}}) as ModeratePropertyOutput);
+  return api
+    .patch<ModeratePropertyOutput>(
+      `/api/public/admin/properties/${encodeURIComponent(String(id))}`,
+      rest,
+    )
+    .then(
+      (data) =>
+        _knownEnums(data, {
+          props: {
+            status: {
+              enum: [
+                "draft",
+                "under_review",
+                "available",
+                "reserved",
+                "occupied",
+                "rejected",
+                "suspended",
+              ],
+            },
+          },
+        }) as ModeratePropertyOutput,
+    );
 }
 
 export interface RemoveFavouriteInput {
@@ -343,7 +700,9 @@ export interface RemoveFavouriteOutput {
   saved: boolean;
 }
 export function removeFavourite(input: RemoveFavouriteInput): Promise<RemoveFavouriteOutput> {
-  return api.delete<RemoveFavouriteOutput>(`/api/public/favourites` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+  return api.delete<RemoveFavouriteOutput>(
+    `/api/public/favourites` + "?input=" + encodeURIComponent(JSON.stringify(input)),
+  );
 }
 
 export interface UpdateEnquiryStatusInput {
@@ -354,9 +713,21 @@ export interface UpdateEnquiryStatusOutput {
   id: string;
   status: "new" | "responded" | "closed" | "__unknown__";
 }
-export function updateEnquiryStatus(input: UpdateEnquiryStatusInput): Promise<UpdateEnquiryStatusOutput> {
+export function updateEnquiryStatus(
+  input: UpdateEnquiryStatusInput,
+): Promise<UpdateEnquiryStatusOutput> {
   const { id, ...rest } = input;
-  return api.patch<UpdateEnquiryStatusOutput>(`/api/public/enquiries/${encodeURIComponent(String(id))}`, rest).then((data) => _knownEnums(data, {"props":{"status":{"enum":["new","responded","closed"]}}}) as UpdateEnquiryStatusOutput);
+  return api
+    .patch<UpdateEnquiryStatusOutput>(
+      `/api/public/enquiries/${encodeURIComponent(String(id))}`,
+      rest,
+    )
+    .then(
+      (data) =>
+        _knownEnums(data, {
+          props: { status: { enum: ["new", "responded", "closed"] } },
+        }) as UpdateEnquiryStatusOutput,
+    );
 }
 
 export interface UpdateProfileInput {
@@ -394,5 +765,8 @@ export interface UpdatePropertyOutput {
 }
 export function updateProperty(input: UpdatePropertyInput): Promise<UpdatePropertyOutput> {
   const { id, ...rest } = input;
-  return api.patch<UpdatePropertyOutput>(`/api/public/properties/${encodeURIComponent(String(id))}`, rest);
+  return api.patch<UpdatePropertyOutput>(
+    `/api/public/properties/${encodeURIComponent(String(id))}`,
+    rest,
+  );
 }

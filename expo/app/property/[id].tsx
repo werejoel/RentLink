@@ -67,7 +67,7 @@ export default function PropertyScreen() {
               <View className="flex-row items-center gap-inline">
                 <SymbolView {...symbolProps("mappin")} size={16} tintColor={c.primary} />
                 <Text className="flex-1 text-[15px] text-muted-foreground">
-                  {[home.address, home.area, home.district].filter(Boolean).join(", ")}
+                  {[home.isUnlocked ? home.address : "", home.area, home.district].filter(Boolean).join(", ")}
                 </Text>
               </View>
               <View className="flex-row flex-wrap items-center gap-stack">
@@ -98,6 +98,18 @@ export default function PropertyScreen() {
               </View>
             ) : null}
 
+            {!home.isUnlocked ? (
+              <View className="gap-stack rounded-card bg-secondary p-inset">
+                <Text className="text-[17px] font-semibold text-foreground">Unlock this rental</Text>
+                <Text className="text-[15px] leading-[21px] text-foreground">
+                  Get the full description, amenities, exact location, and landlord contact with a 7-day subscription for UGX 12,000.
+                </Text>
+                <Button variant="tinted" onPress={() => (signedIn ? router.push("/subscribe") : needSignIn())}>
+                  {signedIn ? "Subscribe with mobile money" : "Sign in to subscribe"}
+                </Button>
+              </View>
+            ) : null}
+
             {home.amenities.length > 0 ? (
               <View className="gap-stack">
                 <SectionTitle>What it has</SectionTitle>
@@ -114,7 +126,9 @@ export default function PropertyScreen() {
 
             <View className="gap-stack">
               <SectionTitle>Contact</SectionTitle>
-              {!signedIn ? (
+              {!home.isUnlocked ? (
+                <Text className="text-[15px] text-muted-foreground">Subscribe to view the landlord's contact details.</Text>
+              ) : !signedIn ? (
                 <Button variant="tinted" onPress={needSignIn}>
                   Sign in to see the phone number
                 </Button>
