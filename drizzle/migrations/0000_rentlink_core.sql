@@ -1,3 +1,5 @@
+create extension if not exists pg_trgm with schema extensions;
+
 create type public.app_role as enum ('tenant','landlord','agent','admin');
 create type public.property_type as enum ('apartment','house','studio','single_room','hostel','commercial');
 create type public.listing_status as enum ('draft','under_review','available','reserved','occupied','rejected','suspended');
@@ -40,6 +42,16 @@ create policy "Users read own profile, admins read all" on public.profiles for s
   using (id = (select auth.uid()) or (select public.has_role((select auth.uid()), 'admin')));
 create policy "Users update own profile" on public.profiles for update to authenticated
   using (id = (select auth.uid())) with check (id = (select auth.uid()));
+
+create or replace function public.set_updated_at()
+returns trigger language plpgsql set search_path = public as $$
+begin
+  new.updated_at := now();
+  return new;
+end $$;
+revoke execute on function public.set_updated_at() from public, anon, authenticated;
+create trigger profiles_set_updated_at before update on public.profiles
+  for each row execute function public.set_updated_at();
 
 -- Audit log
 create table public.audit_logs (
@@ -101,10 +113,26 @@ create table public.properties (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
-create index properties_status_created_idx on public.properties (status, created_at desc, id);
-create index properties_owner_idx on public.properties (owner_id, created_at desc);
-create index properties_district_idx on public.properties (district);
-create index properties_price_idx on public.properties (price_ugx);
+create index properties_public_recent_idx on public.properties (created_at desc, id)
+  where status = 'available';
+create index properties_public_price_idx on public.properties (price_ugx, id)
+  where status = 'available';
+create index properties_public_district_recent_idx on public.properties (district, created_at desc, id)
+  where status = 'available';
+create index properties_public_district_price_idx on public.properties (district, price_ugx, id)
+  where status = 'available';
+create index properties_public_type_recent_idx on public.properties (property_type, created_at desc, id)
+  where status = 'available';
+create index properties_public_bedrooms_idx on public.properties (bedrooms, id)
+  where status = 'available';
+create index properties_owner_recent_idx on public.properties (owner_id, created_at desc, id)
+  where owner_id is not null;
+create index properties_review_queue_idx on public.properties (created_at, id)
+  where status = 'under_review';
+create index properties_title_trgm_idx on public.properties using gin (title extensions.gin_trgm_ops);
+create index properties_description_trgm_idx on public.properties using gin (description extensions.gin_trgm_ops);
+create index properties_area_trgm_idx on public.properties using gin (area extensions.gin_trgm_ops);
+create index properties_district_trgm_idx on public.properties using gin (district extensions.gin_trgm_ops);
 grant select (id, owner_id, title, description, property_type, price_ugx, bedrooms, bathrooms, address, area, district,
   latitude, longitude, amenities, image_urls, status, is_verified, is_sample, created_at, updated_at) on public.properties to anon;
 grant select, insert, update, delete on public.properties to authenticated;
@@ -141,7 +169,6 @@ begin
       if new.status not in ('draft', 'under_review') then new.status := 'under_review'; end if;
     end if;
   else
-    new.updated_at := now();
     if not is_admin then
       new.is_verified := old.is_verified; new.is_sample := old.is_sample;
       new.owner_id := old.owner_id; new.review_note := old.review_note;
@@ -158,6 +185,8 @@ begin
 end $$;
 create trigger properties_guard before insert or update on public.properties
   for each row execute function public.guard_property_changes();
+create trigger properties_set_updated_at before update on public.properties
+  for each row execute function public.set_updated_at();
 
 create or replace function public.audit_property_changes()
 returns trigger language plpgsql security definer set search_path = public as $$
@@ -187,6 +216,7 @@ create table public.favourites (
   created_at timestamptz not null default now(),
   primary key (user_id, property_id)
 );
+create index favourites_user_recent_idx on public.favourites (user_id, created_at desc, property_id);
 create index favourites_property_idx on public.favourites (property_id);
 grant select, insert, delete on public.favourites to authenticated;
 grant all on public.favourites to service_role;
@@ -207,8 +237,9 @@ create table public.enquiries (
   status public.enquiry_status not null default 'new',
   created_at timestamptz not null default now()
 );
-create index enquiries_tenant_idx on public.enquiries (tenant_id, created_at desc);
-create index enquiries_property_idx on public.enquiries (property_id, created_at desc);
+create index enquiries_tenant_recent_idx on public.enquiries (tenant_id, created_at desc, id);
+create index enquiries_tenant_property_recent_idx on public.enquiries (tenant_id, property_id, created_at desc);
+create index enquiries_property_recent_idx on public.enquiries (property_id, created_at desc, id);
 grant select, insert, update, delete on public.enquiries to authenticated;
 grant all on public.enquiries to service_role;
 alter table public.enquiries enable row level security;
@@ -237,9 +268,9 @@ create table public.listing_reports (
   reviewed_by uuid,
   created_at timestamptz not null default now()
 );
-create index listing_reports_property_idx on public.listing_reports (property_id);
-create index listing_reports_reporter_idx on public.listing_reports (reporter_id);
-create index listing_reports_status_idx on public.listing_reports (status, created_at desc);
+create index listing_reports_property_recent_idx on public.listing_reports (property_id, created_at desc, id);
+create index listing_reports_reporter_recent_idx on public.listing_reports (reporter_id, created_at desc, id);
+create index listing_reports_open_idx on public.listing_reports (id) where status = 'open';
 grant select, insert, update, delete on public.listing_reports to authenticated;
 grant all on public.listing_reports to service_role;
 alter table public.listing_reports enable row level security;
@@ -254,12 +285,25 @@ create policy "Reporter and admins delete reports" on public.listing_reports for
   using (reporter_id = (select auth.uid()) or (select public.has_role((select auth.uid()), 'admin')));
 
 -- Example homes, clearly marked as examples in the app
+-- Use stable hosted photos; preview-only /__l5e asset paths are not available in the running app.
 insert into public.properties (title, description, property_type, price_ugx, bedrooms, bathrooms, address, area, district, amenities, image_urls, status, is_sample, contact_phone, created_at) values
-('Bright 2-bedroom apartment with balcony', 'Second-floor apartment in a quiet, gated block off Acacia Avenue. Open living room, fitted kitchen, both bedrooms self-contained. Water and security included in the rent.', 'apartment', 2800000, 2, 2, 'Off Acacia Avenue', 'Kololo', 'Kampala', array['Parking','Security guard','Balcony','Water included','Backup generator'], array['/__l5e/assets-v1/9717f204-3f43-42c4-89d0-d107aec09f64/rentlink-kololo.jpg'], 'available', true, '+256 700 000 101', now() - interval '1 day'),
-('Tidy 1-bedroom near Ntinda Complex', 'Tiled one-bedroom on the first floor, ten minutes'' walk to Ntinda Complex and taxis to town. Prepaid Yaka meter, own water meter.', 'apartment', 900000, 1, 1, 'Kimera Road', 'Ntinda', 'Kampala', array['Tiled floors','Prepaid Yaka','Parking','Perimeter wall'], array['/__l5e/assets-v1/83152874-fa55-4b0f-990b-d41701ae31a1/rentlink-ntinda.jpg'], 'available', true, '+256 700 000 102', now() - interval '2 days'),
-('3-bedroom family bungalow in own compound', 'Standalone bungalow with a paved compound, garden and space for two cars. Master bedroom is self-contained. Close to Kira Road and good schools.', 'house', 1500000, 3, 2, 'Kira–Kasangati Road', 'Kira', 'Wakiso', array['Own compound','Parking','Garden','Perimeter wall','Servant quarter'], array['/__l5e/assets-v1/ae8e6501-dbd2-4c6c-b6fd-494b0bf8e80d/rentlink-kira.jpg'], 'available', true, '+256 700 000 103', now() - interval '3 days'),
-('Single hostel room, 5 minutes to Makerere', 'Self-contained single room in a student hostel in Kikoni. Bed, desk and wardrobe provided. Rent is per month; Wi-Fi and water included.', 'hostel', 450000, 1, 1, 'Kikoni Road', 'Makerere Kikoni', 'Kampala', array['Furnished','Wi-Fi','Water included','Security guard'], array['/__l5e/assets-v1/04843f0f-78a4-4ff8-98e9-fc8a332c1413/rentlink-kikoni.jpg'], 'available', true, '+256 700 000 104', now() - interval '4 days'),
-('2-bedroom semi-detached house', 'One of four semi-detached units in a shared, paved compound. Two bedrooms, one self-contained, with a small veranda. Quiet neighbourhood.', 'house', 1100000, 2, 2, 'Najjera II', 'Najjera', 'Kampala', array['Shared compound','Parking','Veranda','Prepaid Yaka'], array['/__l5e/assets-v1/97c1370a-de02-4051-a78b-c4c55e074e9b/rentlink-najjera.jpg'], 'available', true, '+256 700 000 105', now() - interval '6 days'),
-('Modern studio close to Village Mall', 'Open-plan studio with kitchenette and wooden floors, on the third floor with a lift. Walk to Village Mall and Bugolobi market.', 'studio', 1200000, 0, 1, 'Luthuli Avenue', 'Bugolobi', 'Kampala', array['Lift','Kitchenette','Backup generator','Parking','Security guard'], array['/__l5e/assets-v1/3e3a7d20-021c-46ed-9eef-5bb5c78162b7/rentlink-bugolobi.jpg'], 'available', true, '+256 700 000 106', now() - interval '8 days'),
-('Ground-floor shop on a busy street', 'Street-facing shop unit with glass front and roller shutter, about 30 square metres. Heavy foot traffic from Makerere and Wandegeya market.', 'commercial', 1800000, 0, 1, 'Bombo Road', 'Wandegeya', 'Kampala', array['Street frontage','Roller shutter','Washroom','Prepaid Yaka'], array['/__l5e/assets-v1/917c52cf-3c15-4522-86c5-6d9029595c32/rentlink-wandegeya.jpg'], 'available', true, '+256 700 000 107', now() - interval '10 days'),
-('4-bedroom house with garden near the lake', 'Two-storey family home on a large plot with mature trees and a partial view of Lake Victoria. All bedrooms self-contained, large balcony upstairs.', 'house', 3500000, 4, 4, 'Nsamizi Road', 'Entebbe', 'Wakiso', array['Garden','Parking','Balcony','Servant quarter','Water tank'], array['/__l5e/assets-v1/badc1751-1665-403d-8474-99867c9a0606/rentlink-entebbe.jpg'], 'available', true, '+256 700 000 108', now() - interval '13 days');
+('Bright 2-bedroom apartment with balcony', 'Second-floor apartment in a quiet, gated block off Acacia Avenue. Open living room, fitted kitchen, both bedrooms self-contained. Water and security included in the rent.', 'apartment', 2800000, 2, 2, 'Off Acacia Avenue', 'Kololo', 'Kampala', array['Parking','Security guard','Balcony','Water included','Backup generator'], array['https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?fit=crop&w=1200&q=80&fm=jpg'], 'available', true, '+256 700 000 101', now() - interval '1 day'),
+('Tidy 1-bedroom near Ntinda Complex', 'Tiled one-bedroom on the first floor, ten minutes'' walk to Ntinda Complex and taxis to town. Prepaid Yaka meter, own water meter.', 'apartment', 900000, 1, 1, 'Kimera Road', 'Ntinda', 'Kampala', array['Tiled floors','Prepaid Yaka','Parking','Perimeter wall'], array['https://images.unsplash.com/photo-1600047509807-ba8f99d2cdde?fit=crop&w=1200&q=80&fm=jpg'], 'available', true, '+256 700 000 102', now() - interval '2 days'),
+('3-bedroom family bungalow in own compound', 'Standalone bungalow with a paved compound, garden and space for two cars. Master bedroom is self-contained. Close to Kira Road and good schools.', 'house', 1500000, 3, 2, 'Kira–Kasangati Road', 'Kira', 'Wakiso', array['Own compound','Parking','Garden','Perimeter wall','Servant quarter'], array['https://images.unsplash.com/photo-1600585154340-be6161a56a0c?fit=crop&w=1200&q=80&fm=jpg'], 'available', true, '+256 700 000 103', now() - interval '3 days'),
+('Single hostel room, 5 minutes to Makerere', 'Self-contained single room in a student hostel in Kikoni. Bed, desk and wardrobe provided. Rent is per month; Wi-Fi and water included.', 'hostel', 450000, 1, 1, 'Kikoni Road', 'Makerere Kikoni', 'Kampala', array['Furnished','Wi-Fi','Water included','Security guard'], array['https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?fit=crop&w=1200&q=80&fm=jpg'], 'available', true, '+256 700 000 104', now() - interval '4 days'),
+('2-bedroom semi-detached house', 'One of four semi-detached units in a shared, paved compound. Two bedrooms, one self-contained, with a small veranda. Quiet neighbourhood.', 'house', 1100000, 2, 2, 'Najjera II', 'Najjera', 'Kampala', array['Shared compound','Parking','Veranda','Prepaid Yaka'], array['https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?fit=crop&w=1200&q=80&fm=jpg'], 'available', true, '+256 700 000 105', now() - interval '6 days'),
+('Modern studio close to Village Mall', 'Open-plan studio with kitchenette and wooden floors, on the third floor with a lift. Walk to Village Mall and Bugolobi market.', 'studio', 1200000, 0, 1, 'Luthuli Avenue', 'Bugolobi', 'Kampala', array['Lift','Kitchenette','Backup generator','Parking','Security guard'], array['https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?fit=crop&w=1200&q=80&fm=jpg'], 'available', true, '+256 700 000 106', now() - interval '8 days'),
+('Ground-floor shop on a busy street', 'Street-facing shop unit with glass front and roller shutter, about 30 square metres. Heavy foot traffic from Makerere and Wandegeya market.', 'commercial', 1800000, 0, 1, 'Bombo Road', 'Wandegeya', 'Kampala', array['Street frontage','Roller shutter','Washroom','Prepaid Yaka'], array['https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?fit=crop&w=1200&q=80&fm=jpg'], 'available', true, '+256 700 000 107', now() - interval '10 days'),
+('4-bedroom house with garden near the lake', 'Two-storey family home on a large plot with mature trees and a partial view of Lake Victoria. All bedrooms self-contained, large balcony upstairs.', 'house', 3500000, 4, 4, 'Nsamizi Road', 'Entebbe', 'Wakiso', array['Garden','Parking','Balcony','Servant quarter','Water tank'], array['https://images.unsplash.com/photo-1613977257363-707ba9348227?fit=crop&w=1200&q=80&fm=jpg'], 'available', true, '+256 700 000 108', now() - interval '13 days');
+
+insert into public.properties (title, description, property_type, price_ugx, bedrooms, bathrooms, address, area, district, amenities, image_urls, status, is_sample, created_at) values
+('Quiet 2-bedroom apartment in Kisaasi', 'Bright apartment in a small residential block, with a separate kitchen and secure parking.', 'apartment', 1300000, 2, 1, 'Kisaasi Road', 'Kisaasi', 'Kampala', array['Parking','Balcony','Water tank'], array['https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?fit=crop&w=1200&q=80&fm=jpg'], 'available', true, now() - interval '15 days'),
+('Compact studio near Kyanja market', 'Open-plan studio with a private washroom, fitted kitchenette and easy access to local shops.', 'studio', 650000, 0, 1, 'Kyanja Ring Road', 'Kyanja', 'Kampala', array['Kitchenette','Perimeter wall','Water included'], array['https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?fit=crop&w=1200&q=80&fm=jpg'], 'available', true, now() - interval '16 days'),
+('Family home with a paved compound', 'Three-bedroom home with a shaded outdoor area and room for two vehicles in the compound.', 'house', 1700000, 3, 2, 'Najjera Road', 'Najjera', 'Wakiso', array['Parking','Garden','Water tank'], array['https://images.unsplash.com/photo-1600585154340-be6161a56a0c?fit=crop&w=1200&q=80&fm=jpg'], 'available', true, now() - interval '18 days'),
+('Furnished 1-bedroom home in Muyenga', 'Furnished one-bedroom unit in a quiet compound with a reliable water supply and shared security.', 'apartment', 1600000, 1, 1, 'Tank Hill Road', 'Muyenga', 'Kampala', array['Furnished','Security guard','Water tank'], array['https://images.unsplash.com/photo-1600047509807-ba8f99d2cdde?fit=crop&w=1200&q=80&fm=jpg'], 'available', true, now() - interval '20 days'),
+('Student room close to Kyambogo campus', 'Simple private room in a shared student residence with common cooking space and secure entry.', 'single_room', 350000, 1, 1, 'Kyambogo Road', 'Kyambogo', 'Kampala', array['Shared kitchen','Security','Water included'], array['https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?fit=crop&w=1200&q=80&fm=jpg'], 'available', true, now() - interval '22 days'),
+('Small retail unit in Kireka', 'Street-level shop with a lockable entrance, suitable for a small retail or service business.', 'commercial', 700000, 0, 1, 'Jinja Road', 'Kireka', 'Wakiso', array['Street frontage','Roller shutter','Prepaid Yaka'], array['https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?fit=crop&w=1200&q=80&fm=jpg'], 'available', true, now() - interval '24 days'),
+('Two-bedroom rental in Mukono', 'Practical two-bedroom home in a shared compound, with taxi access and nearby shops.', 'house', 600000, 2, 1, 'Bishop Tucker Road', 'Mukono', 'Mukono', array['Shared compound','Parking','Perimeter wall'], array['https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?fit=crop&w=1200&q=80&fm=jpg'], 'available', true, now() - interval '26 days'),
+('One-bedroom apartment in Naalya', 'Well-lit apartment with a balcony, fitted kitchen and shared gated parking.', 'apartment', 950000, 1, 1, 'Naalya Road', 'Naalya', 'Wakiso', array['Balcony','Parking','Security guard'], array['https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?fit=crop&w=1200&q=80&fm=jpg'], 'available', true, now() - interval '28 days'),
+('Three-bedroom home near Mbarara town', 'Family house with a front veranda, fenced yard and convenient access to town services.', 'house', 800000, 3, 2, 'Mbarara-Masaka Road', 'Kakoba', 'Mbarara', array['Fenced yard','Veranda','Water tank'], array['https://images.unsplash.com/photo-1613977257363-707ba9348227?fit=crop&w=1200&q=80&fm=jpg'], 'available', true, now() - interval '30 days'),
+('Affordable studio in central Jinja', 'Compact studio with a private washroom, secure access and nearby public transport.', 'studio', 400000, 0, 1, 'Main Street', 'Central Jinja', 'Jinja', array['Security','Water included'], array['https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?fit=crop&w=1200&q=80&fm=jpg'], 'available', true, now() - interval '32 days');

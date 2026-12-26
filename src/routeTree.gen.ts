@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ApiPublicEnquiriesRouteImport } from './routes/api/public/enquiries'
 import { Route as ApiPublicFavouritesRouteImport } from './routes/api/public/favourites'
+import { Route as ApiPublicMapPropertiesRouteImport } from './routes/api/public/map-properties'
 import { Route as ApiPublicMeRouteImport } from './routes/api/public/me'
 import { Route as ApiPublicMyListingsRouteImport } from './routes/api/public/my-listings'
 import { Route as ApiPublicPropertiesRouteImport } from './routes/api/public/properties'
@@ -36,6 +37,11 @@ const ApiPublicEnquiriesRoute = ApiPublicEnquiriesRouteImport.update({
 const ApiPublicFavouritesRoute = ApiPublicFavouritesRouteImport.update({
   id: '/api/public/favourites',
   path: '/api/public/favourites',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicMapPropertiesRoute = ApiPublicMapPropertiesRouteImport.update({
+  id: '/api/public/map-properties',
+  path: '/api/public/map-properties',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicMeRoute = ApiPublicMeRouteImport.update({
@@ -95,6 +101,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/api/public/enquiries': typeof ApiPublicEnquiriesRouteWithChildren
   '/api/public/favourites': typeof ApiPublicFavouritesRoute
+  '/api/public/map-properties': typeof ApiPublicMapPropertiesRoute
   '/api/public/me': typeof ApiPublicMeRoute
   '/api/public/my-listings': typeof ApiPublicMyListingsRoute
   '/api/public/properties': typeof ApiPublicPropertiesRouteWithChildren
@@ -110,6 +117,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/api/public/enquiries': typeof ApiPublicEnquiriesRouteWithChildren
   '/api/public/favourites': typeof ApiPublicFavouritesRoute
+  '/api/public/map-properties': typeof ApiPublicMapPropertiesRoute
   '/api/public/me': typeof ApiPublicMeRoute
   '/api/public/my-listings': typeof ApiPublicMyListingsRoute
   '/api/public/properties': typeof ApiPublicPropertiesRouteWithChildren
@@ -126,6 +134,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/api/public/enquiries': typeof ApiPublicEnquiriesRouteWithChildren
   '/api/public/favourites': typeof ApiPublicFavouritesRoute
+  '/api/public/map-properties': typeof ApiPublicMapPropertiesRoute
   '/api/public/me': typeof ApiPublicMeRoute
   '/api/public/my-listings': typeof ApiPublicMyListingsRoute
   '/api/public/properties': typeof ApiPublicPropertiesRouteWithChildren
@@ -143,6 +152,7 @@ export interface FileRouteTypes {
     | '/'
     | '/api/public/enquiries'
     | '/api/public/favourites'
+    | '/api/public/map-properties'
     | '/api/public/me'
     | '/api/public/my-listings'
     | '/api/public/properties'
@@ -158,6 +168,7 @@ export interface FileRouteTypes {
     | '/'
     | '/api/public/enquiries'
     | '/api/public/favourites'
+    | '/api/public/map-properties'
     | '/api/public/me'
     | '/api/public/my-listings'
     | '/api/public/properties'
@@ -173,6 +184,7 @@ export interface FileRouteTypes {
     | '/'
     | '/api/public/enquiries'
     | '/api/public/favourites'
+    | '/api/public/map-properties'
     | '/api/public/me'
     | '/api/public/my-listings'
     | '/api/public/properties'
@@ -189,6 +201,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ApiPublicEnquiriesRoute: typeof ApiPublicEnquiriesRouteWithChildren
   ApiPublicFavouritesRoute: typeof ApiPublicFavouritesRoute
+  ApiPublicMapPropertiesRoute: typeof ApiPublicMapPropertiesRoute
   ApiPublicMeRoute: typeof ApiPublicMeRoute
   ApiPublicMyListingsRoute: typeof ApiPublicMyListingsRoute
   ApiPublicPropertiesRoute: typeof ApiPublicPropertiesRouteWithChildren
@@ -219,6 +232,13 @@ declare module '@tanstack/react-router' {
       path: '/api/public/favourites'
       fullPath: '/api/public/favourites'
       preLoaderRoute: typeof ApiPublicFavouritesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/map-properties': {
+      id: '/api/public/map-properties'
+      path: '/api/public/map-properties'
+      fullPath: '/api/public/map-properties'
+      preLoaderRoute: typeof ApiPublicMapPropertiesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/me': {
@@ -322,6 +342,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ApiPublicEnquiriesRoute: ApiPublicEnquiriesRouteWithChildren,
   ApiPublicFavouritesRoute: ApiPublicFavouritesRoute,
+  ApiPublicMapPropertiesRoute: ApiPublicMapPropertiesRoute,
   ApiPublicMeRoute: ApiPublicMeRoute,
   ApiPublicMyListingsRoute: ApiPublicMyListingsRoute,
   ApiPublicPropertiesRoute: ApiPublicPropertiesRouteWithChildren,

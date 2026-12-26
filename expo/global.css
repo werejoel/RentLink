@@ -2,48 +2,53 @@
 @tailwind components;
 @tailwind utilities;
 
-/* RGB channels so tailwind.config.ts can add alpha; lib/theme.ts mirrors them as hex. iOS system colors, with the
-   accents from Apple's increased-contrast set and a darker light muted text so every pairing clears 4.5:1. */
+/* RGB channels so tailwind.config.ts can add alpha; lib/theme.ts mirrors them as hex. */
 @layer base {
   :root {
-    --background: 247 250 250;
-    --foreground: 14 34 36;
+    --background: 247 250 255;
+    --foreground: 24 37 56;
     --card: 255 255 255;
-    --card-foreground: 14 34 36;
-    --primary: 11 110 117;
+    --card-foreground: 24 37 56;
+    --primary: 37 99 235;
     --primary-foreground: 255 255 255;
-    --secondary: 230 238 238;
-    --secondary-foreground: 14 34 36;
-    --muted: 230 238 238;
-    --muted-foreground: 78 97 100;
-    --destructive: 200 35 27;
+    --secondary: 232 242 255;
+    --secondary-foreground: 24 37 56;
+    --muted: 240 245 251;
+    --muted-foreground: 64 83 108;
+    --destructive: 198 40 40;
     --destructive-foreground: 255 255 255;
-    --border: 221 230 230;
-    --input: 230 238 238;
-    --plate: 255 194 51;
-    --plate-foreground: 27 19 0;
-    --heart: 226 61 52;
+    --border: 219 230 243;
+    --input: 240 245 251;
+    --plate: 245 196 90;
+    --plate-foreground: 53 40 9;
+    --heart: 214 69 69;
   }
 
   .dark:root {
-    --background: 8 20 22;
-    --foreground: 238 246 245;
-    --card: 17 34 36;
-    --card-foreground: 238 246 245;
-    --primary: 76 201 192;
-    --primary-foreground: 4 32 31;
-    --secondary: 27 47 49;
-    --secondary-foreground: 238 246 245;
-    --muted: 27 47 49;
-    --muted-foreground: 157 179 180;
-    --destructive: 255 107 94;
-    --destructive-foreground: 42 5 0;
-    --border: 35 58 60;
-    --input: 27 47 49;
-    --plate: 255 194 51;
-    --plate-foreground: 27 19 0;
-    --heart: 255 112 102;
+    --background: 13 21 34;
+    --foreground: 241 246 252;
+    --card: 19 31 46;
+    --card-foreground: 241 246 252;
+    --primary: 120 181 255;
+    --primary-foreground: 11 28 50;
+    --secondary: 29 45 66;
+    --secondary-foreground: 241 246 252;
+    --muted: 29 45 66;
+    --muted-foreground: 184 200 218;
+    --destructive: 255 123 114;
+    --destructive-foreground: 49 11 9;
+    --border: 42 59 80;
+    --input: 27 42 61;
+    --plate: 245 196 90;
+    --plate-foreground: 53 40 9;
+    --heart: 255 138 128;
   }
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: rgb(var(--muted-foreground));
+  opacity: 1;
 }
 
 /* react-native-web lets Text flex-shrink (native Yoga does not), so a one-line

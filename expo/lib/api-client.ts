@@ -1,8 +1,7 @@
-// lovable-skill: expo-backend-api@11. A newer skill release replaces this file; extend behavior in app code.
 import Constants from "expo-constants";
 import { Platform } from "react-native";
 
-import { API_VERSION } from "./lovable-api-version";
+import { API_VERSION } from "./api-version";
 // Re-exported so app code that imported it from a first-release client keeps compiling.
 export { API_VERSION };
 
@@ -31,9 +30,7 @@ export class ApiError extends Error {
 
 export class BackendUnavailableError extends Error {
   constructor() {
-    super(
-      "This preview has no backend address: EXPO_PUBLIC_LOVABLE_API_URL is unset. A draft preview cannot reach the backend; run the main project or a device build.",
-    );
+    super("The backend address is missing. Set EXPO_PUBLIC_API_URL before starting the app.");
     this.name = "BackendUnavailableError";
   }
 }
@@ -98,23 +95,22 @@ export function appVersion(): string {
 }
 
 export function isBackendAvailable(): boolean {
-  return Boolean(process.env.EXPO_PUBLIC_LOVABLE_API_URL);
+  return Boolean(process.env.EXPO_PUBLIC_API_URL);
 }
 
 export function apiBaseUrl(): string {
-  const baseUrl = process.env.EXPO_PUBLIC_LOVABLE_API_URL;
+  const baseUrl = process.env.EXPO_PUBLIC_API_URL;
   if (!baseUrl) throw new BackendUnavailableError();
   return baseUrl.replace(/\/+$/, "");
 }
 
 async function send(path: string, init: RequestInit, versionCheckSeq?: number): Promise<Response> {
   const headers = new Headers(init.headers);
-  // Lovable's default before setup is "", which is not sent.
   if (API_VERSION) headers.set("API-Version", API_VERSION);
   headers.set("App-Version", appVersion());
   headers.set("App-Platform", Platform.OS);
   // No default: a missing label must stay distinguishable from device, store and preview.
-  const buildKind = process.env.EXPO_PUBLIC_LOVABLE_BUILD_KIND;
+  const buildKind = process.env.EXPO_PUBLIC_APP_ENV;
   if (buildKind) headers.set("App-Env", buildKind);
   else headers.delete("App-Env");
   const token = tokenProvider ? await tokenProvider() : null;

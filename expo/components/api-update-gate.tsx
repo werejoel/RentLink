@@ -1,4 +1,3 @@
-// lovable-skill: expo-backend-api@11. A newer skill release replaces this file; extend behavior in app code.
 import { useEffect, useState, type ReactNode } from "react";
 import { AppState, Pressable, StyleSheet, Text, View, useColorScheme } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -9,9 +8,9 @@ import {
   isUpdateRequired,
   onUpdateAvailableChange,
   onUpdateRequiredChange,
-} from "../lib/lovable-api";
+} from "../lib/api-client";
 
-export function LovableApiGate({ children }: { children: ReactNode }) {
+export function ApiUpdateGate({ children }: { children: ReactNode }) {
   const [updateRequired, setUpdateRequired] = useState(isUpdateRequired);
   const [updateAvailable, setUpdateAvailable] = useState(isUpdateAvailable);
   // Dismissed for this app session only; the notice returns at the next launch.

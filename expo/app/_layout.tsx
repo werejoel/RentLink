@@ -5,23 +5,22 @@ import Constants from "expo-constants";
 import { Stack, ThemeProvider } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { colorScheme } from "nativewind";
-import { useLayoutEffect } from "react";
-import { Platform } from "react-native";
+import { useEffect, useLayoutEffect, useState } from "react";
+import { Platform, useWindowDimensions, View } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
-import { LovablePreviewErrorReporter } from "../components/lovable-preview-error-reporter";
-import { isEmbeddedWeb, LovablePreviewSafeArea } from "../components/lovable-preview-safe-area";
-import { LovablePreviewTextSelection } from "../components/lovable-preview-text-selection";
-import { LovableSimulatorGuard } from "../components/lovable-simulator-guard";
+import { SimulatorGuard } from "../components/simulator-guard";
 import { platformStackOptions } from "../components/native/stackOptions";
 import { OSBridge } from "../components/os/OSBridge";
 import { ExpandHost } from "../components/ui/ExpandCard";
 import { ReduceMotionSync, useEntranceReady } from "../lib/motion";
-import { navigationThemes, useAppColorScheme } from "../lib/theme";
+import { navigationThemes, restoreColorScheme, useAppColorScheme } from "../lib/theme";
 import { ToastHost } from "../components/ui/Toast";
-import { LovableApiGate } from "../components/lovable-api-gate";
+import { ApiUpdateGate } from "../components/api-update-gate";
 import { AccountProvider } from "../lib/account";
 import { palette } from "../lib/theme";
+import { DesktopSidebar } from "../components/desktop-sidebar";
+import { WEB_SIDEBAR_BREAKPOINT } from "../lib/layout";
 
 // Only Quick view has a document; the phone's type check has no DOM types.
 declare const document: {
@@ -29,11 +28,12 @@ declare const document: {
 };
 
 const userInterfaceStyle = Constants.expoConfig?.userInterfaceStyle ?? "light";
+const defaultColorScheme = userInterfaceStyle === "automatic" ? "system" : userInterfaceStyle;
 
 // A screen opened directly by a reload gets the home screen under it, so back works.
 // Resolved from existing routes: an anchor naming a missing route throws on launch.
 const homeRoutes =
-  __DEV__ && isEmbeddedWeb
+  __DEV__ && Platform.OS === "web"
     ? require.context("./", true, /^\.\/(?:(?:\([^/]+\)\/)?index|\([^/]+\)\/_layout)\.[jt]sx?$/)
     : null;
 
@@ -60,8 +60,11 @@ export const unstable_settings = {
 export default function RootLayout() {
   const scheme = useAppColorScheme();
   const entranceReady = useEntranceReady();
+  const { width } = useWindowDimensions();
+  const [themeReady, setThemeReady] = useState(false);
   const colors = palette[scheme];
-  // Screens with a title bar: the bar takes the screen's ground, and its buttons the lake teal.
+  const sidebarVisible = Platform.OS === "web" && width >= WEB_SIDEBAR_BREAKPOINT;
+  // Screens with a title bar: the bar takes the screen's ground, and its buttons the brand blue.
   const headed = {
     headerShown: true,
     headerShadowVisible: false,
@@ -71,10 +74,19 @@ export default function RootLayout() {
     ...(Platform.OS === "web" ? { headerStyle: { backgroundColor: colors.background } } : {}),
   } as const;
 
-  useLayoutEffect(() => {
-    // Native applies app.json's userInterfaceStyle itself; on web nothing reads it, so seed NativeWind's store.
-    if (Platform.OS !== "web") return;
-    colorScheme.set(userInterfaceStyle === "automatic" ? "system" : userInterfaceStyle);
+  useEffect(() => {
+    let active = true;
+    void restoreColorScheme(defaultColorScheme)
+      .catch((error: unknown) => {
+        console.error("[Theme] Could not restore the saved appearance.", error);
+        colorScheme.set(defaultColorScheme);
+      })
+      .finally(() => {
+        if (active) setThemeReady(true);
+      });
+    return () => {
+      active = false;
+    };
   }, []);
 
   useLayoutEffect(() => {
@@ -84,23 +96,23 @@ export default function RootLayout() {
   }, [scheme]);
 
   // A few milliseconds on Android and web, while storage answers which screens have had their entrance.
-  if (!entranceReady) return null;
+  if (!entranceReady || !themeReady) return null;
 
   return (
     // Native gesture components need this root, and Expo Router does not provide it.
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>
-        <LovablePreviewErrorReporter>
-          <LovablePreviewSafeArea>
-            <LovableSimulatorGuard>
-              <ThemeProvider value={navigationThemes[scheme]}>
-                <LovablePreviewTextSelection />
-                <ReduceMotionSync />
-                <OSBridge />
-                <StatusBar style="auto" />
-                <LovableApiGate>
-                  <AccountProvider>
-                    <ExpandHost>
+        <SimulatorGuard>
+          <ThemeProvider value={navigationThemes[scheme]}>
+            <ReduceMotionSync />
+            <OSBridge />
+            <StatusBar style={scheme === "dark" ? "light" : "dark"} />
+            <ApiUpdateGate>
+              <AccountProvider>
+                <ExpandHost>
+                  <View style={{ flex: 1, flexDirection: "row", backgroundColor: colors.background }}>
+                    {sidebarVisible ? <DesktopSidebar compact={width < 960} /> : null}
+                    <View style={{ flex: 1, minWidth: 0 }}>
                       <Stack screenOptions={{ headerShown: false, ...platformStackOptions, contentStyle: { backgroundColor: colors.background } }}>
                         <Stack.Screen name="(tabs)" />
                         <Stack.Screen name="property/[id]" />
@@ -116,14 +128,14 @@ export default function RootLayout() {
                         <Stack.Screen name="review-queue" options={{ ...headed, title: "Review queue" }} />
                         <Stack.Screen name="privacy" options={{ ...headed, title: "Privacy and safety" }} />
                       </Stack>
-                    </ExpandHost>
-                  </AccountProvider>
-                </LovableApiGate>
-                <ToastHost />
-              </ThemeProvider>
-            </LovableSimulatorGuard>
-          </LovablePreviewSafeArea>
-        </LovablePreviewErrorReporter>
+                    </View>
+                  </View>
+                </ExpandHost>
+              </AccountProvider>
+            </ApiUpdateGate>
+            <ToastHost />
+          </ThemeProvider>
+        </SimulatorGuard>
       </SafeAreaProvider>
     </GestureHandlerRootView>
   );

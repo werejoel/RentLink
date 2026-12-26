@@ -53,8 +53,8 @@ export function AccountProvider({ children }: { children: ReactNode }) {
       isAdmin: roles.includes("admin"),
       refreshMe,
       signOut: async () => {
-        clearSaved();
         await endSession();
+        clearSaved();
       },
     };
   }, [loading, userId, email, me, refreshMe]);

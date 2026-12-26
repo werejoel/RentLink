@@ -4,6 +4,7 @@ import { space } from "./theme";
 
 /** The widest a column of text and controls reads well, in points. */
 export const READABLE_WIDTH = 640;
+export const WEB_SIDEBAR_BREAKPOINT = 640;
 
 /**
  * Keeps a screen's content in one readable, centred column on tablets, foldables and landscape phones. Spread it

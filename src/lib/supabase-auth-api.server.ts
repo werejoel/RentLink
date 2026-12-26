@@ -1,4 +1,3 @@
-// lovable-skill: supabase-auth-expo@1. A newer skill release replaces this file; extend behavior in app code.
 import { createClient } from "@supabase/supabase-js";
 
 function bearerToken(request: Request): string | null {

@@ -7,7 +7,7 @@ import { ZoomLink } from "@/components/ui/ZoomLink";
 import type { ListPropertiesOutput } from "@/lib/api.gen";
 import { formatUgx, photoUrl, typeLabel } from "@/lib/format";
 import { symbolProps } from "@/lib/symbols";
-import { hairline, radius, useThemeColors } from "@/lib/theme";
+import { hairline, radius, useAppColorScheme, useThemeColors } from "@/lib/theme";
 
 import { HeartButton } from "./HeartButton";
 import { PricePlate } from "./PricePlate";
@@ -60,20 +60,29 @@ export function Facts({ bedrooms, bathrooms, type }: { bedrooms: number; bathroo
 
 /** One home in a list: its photo with the rent plate on it, then name, place and rooms. */
 export function PropertyCard({ property }: { property: Property }) {
+  const c = useThemeColors();
+  const dark = useAppColorScheme() === "dark";
   return (
-    <View>
+    <View
+      className="overflow-hidden rounded-card border border-border bg-card"
+      style={
+        {
+          boxShadow: dark ? "0 6px 22px rgba(0,0,0,0.22)" : "0 6px 22px rgba(24,37,56,0.07)",
+        } as object
+      }
+    >
       <ZoomLink
         href={{ pathname: "/property/[id]", params: { id: property.id } }}
         accessibilityLabel={`${property.title}, ${property.area}, ${formatUgx(property.priceUgx)} per month`}
       >
         <View>
-          <PropertyPhoto url={property.imageUrl} label={property.title} />
+          <PropertyPhoto url={property.imageUrl} label={property.title} rounded={false} />
           <View className="absolute bottom-item left-item">
             <PricePlate amount={property.priceUgx} />
           </View>
         </View>
-        <View className="gap-inline pt-item">
-          <Text className="text-[17px] font-semibold leading-[22px] text-foreground">{property.title}</Text>
+        <View className="gap-inline p-inset">
+          <Text className="text-[17px] font-bold leading-[22px] text-foreground">{property.title}</Text>
           <Text className="text-[15px] text-muted-foreground">
             {property.area}, {property.district}
           </Text>

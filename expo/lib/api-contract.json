@@ -639,6 +639,174 @@
       }
     },
     {
+      "name": "listMapProperties",
+      "method": "GET",
+      "path": "/api/public/map-properties",
+      "file": "src/routes/api/public/map-properties.ts",
+      "public": true,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000
+          }
+        }
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "properties": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "propertyType": {
+                  "type": "string",
+                  "enum": [
+                    "apartment",
+                    "house",
+                    "studio",
+                    "single_room",
+                    "hostel",
+                    "commercial"
+                  ]
+                },
+                "priceUgx": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "bedrooms": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "bathrooms": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "area": {
+                  "type": "string"
+                },
+                "district": {
+                  "type": "string"
+                },
+                "imageUrl": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "draft",
+                    "under_review",
+                    "available",
+                    "reserved",
+                    "occupied",
+                    "rejected",
+                    "suspended"
+                  ]
+                },
+                "isVerified": {
+                  "type": "boolean"
+                },
+                "isSample": {
+                  "type": "boolean"
+                },
+                "saved": {
+                  "type": "boolean"
+                },
+                "createdAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                },
+                "address": {
+                  "type": "string"
+                },
+                "latitude": {
+                  "anyOf": [
+                    {
+                      "type": "number",
+                      "minimum": -90,
+                      "maximum": 90
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "longitude": {
+                  "anyOf": [
+                    {
+                      "type": "number",
+                      "minimum": -180,
+                      "maximum": 180
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "title",
+                "propertyType",
+                "priceUgx",
+                "bedrooms",
+                "bathrooms",
+                "area",
+                "district",
+                "imageUrl",
+                "status",
+                "isVerified",
+                "isSample",
+                "saved",
+                "createdAt",
+                "address",
+                "latitude",
+                "longitude"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "nextOffset": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "properties",
+          "nextOffset"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "listMyEnquiries",
       "method": "GET",
       "path": "/api/public/enquiries",
@@ -1587,24 +1755,19 @@
     }
   ],
   "sources": {
-    "expo/lib/lovable-api-version.ts": "sha256:bbc28bb4d07a1e7199dd69f190bbfaac8cdd318c897aebaf1647153f5536ce16",
-    "src/integrations/supabase/client.server.ts": "sha256:56ec7f9ac40ccdf96d8aba4f7fe33a586590ac63420b81e6cd5dc1e4777ee28e",
-    "src/lib/api-auth.server.ts": "sha256:d021271dc0a50f3a082f494753c2dd8256bb6a0cfd2b501dc6c5830a55d4ea14",
-    "src/lib/api-route.ts": "sha256:329612f84a59df70d8ffd91640bb35d99fb8adaab52d1a785ce5b2f804d4ad9c",
-    "src/lib/api-schemas/rentlink.ts": "sha256:143adbdbdc5f4bacb3106a8ab4fdc6f5741d9344e4a4c968d7cb876c3da15bb0",
-    "src/lib/enquiries.server.ts": "sha256:b8b2ee1cc614c5cf64c86f9ea91f4647846fe96d27aeb5228d5ac648e103fc2a",
-    "src/lib/supabase-auth-api.server.ts": "sha256:c86f204e028cd834405e3e73045f139f12f423650c89774eb2a4857ccac9904e",
-    "src/routes/api/public/admin.properties.$id.ts": "sha256:8ee6f36226fb88309ccfd015b740dd7b418cd4c89ca2e2fda94a179dda73ae59",
-    "src/routes/api/public/admin.review.ts": "sha256:c3ed9e62462f81488dabaf358d0e9f2412a7d7057519b07d5a6f31ae5e89ce1a",
-    "src/routes/api/public/enquiries.$id.ts": "sha256:49be937ea63f934bff5cb359d43435c7bd09d29a5abc1b5834ad26c839613729",
-    "src/routes/api/public/enquiries.received.ts": "sha256:0b08cd3a047c1a8b9edf00b7b7ac8dc3c1ea5e9643834d48c83f8396e4b68552",
-    "src/routes/api/public/enquiries.ts": "sha256:9e7059893fc4618e3026bf9c01e37f3b52654315ec2a00ea68d156f1ecabe942",
-    "src/routes/api/public/favourites.ts": "sha256:c5290ee6c822e52959ccf8c4ec4b32ea2a26d1fc6a4cec87a2b03d0d9f29c14f",
-    "src/routes/api/public/me.ts": "sha256:25837b4f7949df5a765f9995c68cbffe82887b0ede78f538d45758304b6717e7",
-    "src/routes/api/public/my-listings.ts": "sha256:984b9b4b084bc8a4f6f1ea2f9aa8300ddf385522dd24a8614f764c965e8c3f1f",
-    "src/routes/api/public/properties.$id.ts": "sha256:83c83bc9528f7811e7b40634d425491ff5fd75f799bc33861ddccea0b3af6b37",
-    "src/routes/api/public/properties.ts": "sha256:fb1cc5fe72a4c0d3929399aa3fd40490172953cace96a3b765fe86d5ecdca754",
-    "src/routes/api/public/reports.ts": "sha256:35434723752baa601ed765290e2ec9ad2ea472989e629b89fac6a6f13c04fb21",
-    "src/routes/api/public/version.ts": "sha256:a0e9680baf0700f6716d068920d21c470034b70aa4461ab38f1d02f25bf5c49b"
+    "expo/lib/api-version.ts": "sha256:cc964ffcb052d02e7d3083d43bcad5c1e0f55b313335f8d856c3c11057132ac0",
+    "src/routes/api/public/admin.properties.$id.ts": "sha256:0cfd5b0cb6cab0b51045dd21884290732e200f8b547d2b11ea23a41c12de0a42",
+    "src/routes/api/public/admin.review.ts": "sha256:c82f9832b3c9f01d60fa51f6255497848683c45b6a25b93894059c298ab607ff",
+    "src/routes/api/public/enquiries.$id.ts": "sha256:06edf6779e543690e75fa7cdf4bbc9925a8d3ec03d3e3863575300119c1f7e95",
+    "src/routes/api/public/enquiries.received.ts": "sha256:e1425d090a485a528b3c3c0dee7155c8b5a394aabe949176e160af054c08c8d3",
+    "src/routes/api/public/enquiries.ts": "sha256:4b9c2f8b9b9d47117a0c9304f0481683b0bb53f9621160b2bfde7a32f04361f8",
+    "src/routes/api/public/favourites.ts": "sha256:1ec97b51412624ee2e627752981401ff2a717f7b8588ae022a736e0b2689e4bb",
+    "src/routes/api/public/map-properties.ts": "sha256:8417400fe54ee3218be198788624b52da7b0fab8f3d6cf7d9e120fa9879c4b70",
+    "src/routes/api/public/me.ts": "sha256:6da576ddb74fec868bb718eae406fe0bb7f4138ff6803614bb42150ffcce255c",
+    "src/routes/api/public/my-listings.ts": "sha256:0681b8da1efe0a3a0559978dcb225e98edb94e05a6a6a2f254cda51dc5dcc2b1",
+    "src/routes/api/public/properties.$id.ts": "sha256:6b19b42aa262f04635afdff7574c7a9673058093c70a7f456ee54c84125da528",
+    "src/routes/api/public/properties.ts": "sha256:67711215751ceee30948835264e267a2e0c6cc7698a6c1a4ba76e664082628e8",
+    "src/routes/api/public/reports.ts": "sha256:24d3112ff58a12668bd67b03f505e3378c443445b2763194df545ffcd5383d23",
+    "src/routes/api/public/version.ts": "sha256:54e4a545753a66914b996aabf2cfaedb5b12d071eda3217a67b631e5053dea0a"
   }
 }

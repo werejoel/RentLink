@@ -1,26 +1,49 @@
 import { router } from "expo-router";
 import { SymbolView } from "expo-symbols";
+import { useState } from "react";
 import { ScrollView, View } from "react-native";
 
+import { Toggle } from "@/components/native/Toggle";
 import { MenuRow, SafetyNote, ScreenTitle } from "@/components/rentlink/parts";
 import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
+import { useToast } from "@/components/ui/Toast";
 import { useAccount } from "@/lib/account";
 import { readable } from "@/lib/layout";
 import { symbolProps } from "@/lib/symbols";
 import { useTabInsets } from "@/lib/tab-insets";
-import { space, useThemeColors } from "@/lib/theme";
+import { persistColorScheme, space, useAppColorScheme, useThemeColors } from "@/lib/theme";
 
 const roleNames: Record<string, string> = { tenant: "Tenant", landlord: "Landlord", agent: "Agent", admin: "RentLink reviewer" };
 
 export default function AccountScreen() {
   const c = useThemeColors();
+  const scheme = useAppColorScheme();
   const pad = useTabInsets();
-  const { signedIn, me, email, canList, isAdmin, signOut } = useAccount();
+  const toast = useToast();
+  const { loading, signedIn, me, email, canList, isAdmin, signOut } = useAccount();
+  const [savingAppearance, setSavingAppearance] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
   const icon = (name: Parameters<typeof symbolProps>[0], tint: string = c.primary) => (
     <SymbolView {...symbolProps(name)} size={22} tintColor={tint} />
   );
   const roles = (me?.roles ?? []).map((role) => roleNames[role] ?? "Member").join(", ");
+  const changeAppearance = (dark: boolean) => {
+    setSavingAppearance(true);
+    void persistColorScheme(dark ? "dark" : "light")
+      .catch((error: unknown) => {
+        console.error("[Theme] Could not save the selected appearance.", error);
+        toast.show({ message: "Couldn't save appearance. Try again." });
+      })
+      .finally(() => setSavingAppearance(false));
+  };
+  const handleSignOut = () => {
+    if (signingOut) return;
+    setSigningOut(true);
+    void signOut()
+      .catch(() => toast.show({ message: "Couldn't sign out. Try again." }))
+      .finally(() => setSigningOut(false));
+  };
 
   return (
     <ScrollView
@@ -36,7 +59,9 @@ export default function AccountScreen() {
     >
       <ScreenTitle>Account</ScreenTitle>
 
-      {signedIn ? (
+      {loading ? (
+        <Text className="text-[15px] text-muted-foreground">Checking your account…</Text>
+      ) : signedIn ? (
         <View className="gap-inline">
           <Text className="text-[22px] font-bold text-foreground">{me?.fullName || "Your account"}</Text>
           {email ? <Text className="text-[15px] text-muted-foreground">{email}</Text> : null}
@@ -69,6 +94,16 @@ export default function AccountScreen() {
         </View>
       ) : null}
 
+      <View className="overflow-hidden rounded-card bg-card px-inset py-item">
+        <Toggle
+          label="Dark mode"
+          detail="Use a darker appearance for RentLink"
+          value={scheme === "dark"}
+          onChange={changeAppearance}
+          disabled={savingAppearance}
+        />
+      </View>
+
       <SafetyNote />
 
       <View className="overflow-hidden rounded-card bg-card">
@@ -76,7 +111,11 @@ export default function AccountScreen() {
         {signedIn ? (
           <>
             <View className="ml-[50px] h-hairline bg-border" />
-            <MenuRow icon={icon("rectangle.portrait.and.arrow.right")} label="Sign out" onPress={() => void signOut()} />
+            <MenuRow
+              icon={icon("rectangle.portrait.and.arrow.right")}
+              label={signingOut ? "Signing out…" : "Sign out"}
+              onPress={handleSignOut}
+            />
             <View className="ml-[50px] h-hairline bg-border" />
             <MenuRow icon={icon("trash", c.destructive)} label="Delete account" destructive onPress={() => router.push("/delete-account")} />
           </>

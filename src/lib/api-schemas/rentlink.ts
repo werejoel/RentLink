@@ -36,6 +36,12 @@ export const PropertyDetail = PropertySummary.extend({
   reviewNote: z.string().nullable(),
 });
 
+export const MapProperty = PropertySummary.extend({
+  address: z.string(),
+  latitude: z.number().min(-90).max(90).nullable(),
+  longitude: z.number().min(-180).max(180).nullable(),
+});
+
 export const OwnListing = PropertySummary.extend({ reviewNote: z.string().nullable() });
 
 export const Enquiry = z.object({

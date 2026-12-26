@@ -55,7 +55,7 @@ export function enquiryLabel(status: string): string {
 /** Listing photos are stored as paths on the app's own host or as full links. */
 export function photoUrl(url: string | null | undefined): string | null {
   if (!url) return null;
-  return url.startsWith("/") ? `${process.env.EXPO_PUBLIC_LOVABLE_API_URL ?? ""}${url}` : url;
+  return url.startsWith("/") ? `${process.env.EXPO_PUBLIC_API_URL ?? ""}${url}` : url;
 }
 
 export function daysAgo(iso: string, now: Date = new Date()): string {

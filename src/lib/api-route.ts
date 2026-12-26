@@ -1,4 +1,3 @@
-// lovable-skill: expo-backend-api@11. A newer skill release replaces this file; extend behavior in app code.
 // Declares the phone app's API; `bun run gen:api` turns it into <app>/lib/api.gen.ts, the phone's only way to data.
 
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
@@ -91,7 +90,7 @@ export interface ApiVersionedEntry<I extends z.ZodType, O extends z.ZodType> ext
   ): ApiVersionedEntry<PI, PO>;
 }
 
-export const API_CONTRACT = Symbol.for("lovable.apiContract");
+export const API_CONTRACT = Symbol.for("rentlink.apiContract");
 
 // The generator reads the declared operations from this property of the handlers object.
 export type ApiHandlers = Partial<
@@ -255,7 +254,7 @@ function createApiDatabaseClient(getAccessToken: () => Promise<string | null>): 
   const url = process.env["SUPABASE_URL"];
   const key = process.env["SUPABASE_PUBLISHABLE_KEY"];
   if (!url || !key)
-    throw new Error("Missing SUPABASE_URL or SUPABASE_PUBLISHABLE_KEY. Connect Supabase in Lovable Cloud.");
+    throw new Error("Missing SUPABASE_URL or SUPABASE_PUBLISHABLE_KEY in the backend environment.");
   return createClient<Database>(url, key, {
     global: {
       fetch: createSupabaseFetch(key, getAccessToken),

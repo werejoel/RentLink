@@ -14,7 +14,6 @@ const published = new Promise<void>((resolve) => (markPublished = resolve));
 export function rememberPublished(config: OSConfig) {
   const next = new Set<string>();
   config.quickActions?.forEach((q) => next.add(q.route));
-  if (config.controls?.open?.route) next.add(config.controls.open.route);
   routes = next;
   markPublished();
 }

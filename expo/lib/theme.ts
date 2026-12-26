@@ -1,3 +1,4 @@
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { DarkTheme, DefaultTheme, type Theme } from "expo-router";
 import { colorScheme, useColorScheme } from "nativewind";
 import { type ColorValue, DynamicColorIOS, Platform, StyleSheet } from "react-native";
@@ -11,50 +12,62 @@ export const space = { inline: 4, stack: 8, item: 12, inset: 16, margin: 20, gro
 export const hairline = StyleSheet.hairlineWidth;
 
 // Hex mirror of the RGB channels in global.css — change a token in both places.
-// RentLink: lake teal for actions, a marigold sign plate for every rent price, teal-black ink.
+// RentLink: clear sky-blue actions, a warm rent plate and dark navy ink.
 export const palette = {
   light: {
-    background: "#f7fafa",
-    foreground: "#0e2224",
+    background: "#f7faff",
+    foreground: "#182538",
     card: "#ffffff",
-    cardForeground: "#0e2224",
-    primary: "#0b6e75",
+    cardForeground: "#182538",
+    primary: "#2563eb",
     primaryForeground: "#ffffff",
-    secondary: "#e6eeee",
-    secondaryForeground: "#0e2224",
-    muted: "#e6eeee",
-    mutedForeground: "#4e6164",
-    destructive: "#c8231b",
+    secondary: "#e8f2ff",
+    secondaryForeground: "#182538",
+    muted: "#f0f5fb",
+    mutedForeground: "#40536c",
+    destructive: "#c62828",
     destructiveForeground: "#ffffff",
-    border: "#dde6e6",
-    input: "#e6eeee",
-    plate: "#ffc233",
-    plateForeground: "#1b1300",
-    heart: "#e23d34",
+    border: "#dbe6f3",
+    input: "#f0f5fb",
+    plate: "#f5c45a",
+    plateForeground: "#352809",
+    heart: "#d64545",
   },
   dark: {
-    background: "#081416",
-    foreground: "#eef6f5",
-    card: "#112224",
-    cardForeground: "#eef6f5",
-    primary: "#4cc9c0",
-    primaryForeground: "#04201f",
-    secondary: "#1b2f31",
-    secondaryForeground: "#eef6f5",
-    muted: "#1b2f31",
-    mutedForeground: "#9db3b4",
-    destructive: "#ff6b5e",
-    destructiveForeground: "#2a0500",
-    border: "#233a3c",
-    input: "#1b2f31",
-    plate: "#ffc233",
-    plateForeground: "#1b1300",
-    heart: "#ff7066",
+    background: "#0d1522",
+    foreground: "#f1f6fc",
+    card: "#131f2e",
+    cardForeground: "#f1f6fc",
+    primary: "#78b5ff",
+    primaryForeground: "#0b1c32",
+    secondary: "#1d2d42",
+    secondaryForeground: "#f1f6fc",
+    muted: "#1d2d42",
+    mutedForeground: "#b8c8da",
+    destructive: "#ff7b72",
+    destructiveForeground: "#310b09",
+    border: "#2a3b50",
+    input: "#1b2a3d",
+    plate: "#f5c45a",
+    plateForeground: "#352809",
+    heart: "#ff8a80",
   },
 } as const;
 
 export type ColorScheme = keyof typeof palette;
 export type ThemeColors = (typeof palette)[ColorScheme];
+
+const COLOR_SCHEME_PREFERENCE = "rentlink.color-scheme";
+
+export async function restoreColorScheme(fallback: ColorScheme | "system"): Promise<void> {
+  const saved = await AsyncStorage.getItem(COLOR_SCHEME_PREFERENCE);
+  colorScheme.set(saved === "light" || saved === "dark" ? saved : fallback);
+}
+
+export async function persistColorScheme(scheme: ColorScheme): Promise<void> {
+  await AsyncStorage.setItem(COLOR_SCHEME_PREFERENCE, scheme);
+  colorScheme.set(scheme);
+}
 
 // NativeWind's store is what `dark:` utilities read, so hook colors and utilities cannot disagree.
 export function useAppColorScheme(): ColorScheme {

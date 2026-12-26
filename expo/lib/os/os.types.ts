@@ -10,26 +10,11 @@ export type OSQuickAction = {
   action?: string;
 };
 
-/** A Control Center, Lock Screen or Action button control. `toggle` reports its new `isOn` with the action. */
-export type OSControl = {
-  title: string;
-  symbol: SFSymbol;
-  symbolOff?: SFSymbol;
-  onLabel?: string;
-  offLabel?: string;
-  isOn?: boolean;
-  /** Hex, such as "#FF7A1A". */
-  tint?: string;
-  action?: string;
-  route?: string;
-};
-
 export type OSConfig = {
   quickActions?: OSQuickAction[];
-  controls?: { toggle?: OSControl; button?: OSControl; open?: OSControl };
 };
 
-export type OSSource = "shortcuts" | "control" | "quickAction";
+export type OSSource = "shortcuts" | "quickAction";
 
 export type OSInvocation =
   | { kind: "action"; id: string; source: OSSource; value?: boolean }

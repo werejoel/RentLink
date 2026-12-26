@@ -1,20 +1,24 @@
 import { router } from "expo-router";
 import type { BottomTabBarProps } from "expo-router/js-tabs";
 import { SymbolView } from "expo-symbols";
-import { Platform, Pressable, Text, View } from "react-native";
+import { Platform, Pressable, Text, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useAppColorScheme, useThemeColors } from "@/lib/theme";
+import { WEB_SIDEBAR_BREAKPOINT } from "@/lib/layout";
 import { useToastClearance } from "@/lib/toast-clearance";
 
 import type { TabAction } from "./tab-action-shared";
 
-const BAR_HEIGHT = 62;
-const BAR_GAP = 16;
+const BAR_HEIGHT = 68;
+const BAR_GAP = 12;
 
 /** Bottom space a tab screen's scroll content needs to clear the floating tab bar in Quick view. */
 export function useTabBarClearance(): number {
-  return BAR_HEIGHT + BAR_GAP * 2 + useSafeAreaInsets().bottom;
+  const insets = useSafeAreaInsets();
+  const { width } = useWindowDimensions();
+  if (Platform.OS === "web" && width >= WEB_SIDEBAR_BREAKPOINT) return insets.bottom;
+  return BAR_HEIGHT + BAR_GAP * 2 + insets.bottom;
 }
 
 /**
@@ -33,11 +37,13 @@ export function FloatingTabBar({
   const colors = useThemeColors();
   const dark = useAppColorScheme() === "dark";
   const insets = useSafeAreaInsets();
-  useToastClearance(BAR_HEIGHT + BAR_GAP);
+  const { width } = useWindowDimensions();
+  const sidebarVisible = Platform.OS === "web" && width >= WEB_SIDEBAR_BREAKPOINT;
+  useToastClearance(sidebarVisible ? 0 : BAR_HEIGHT + BAR_GAP);
   const glass = {
-    backgroundColor: dark ? "rgba(36,36,38,0.82)" : "rgba(255,255,255,0.86)",
+    backgroundColor: colors.card,
     borderWidth: 0.5,
-    borderColor: dark ? "rgba(255,255,255,0.10)" : "rgba(0,0,0,0.06)",
+    borderColor: colors.border,
     ...(Platform.OS === "web"
       ? ({
           backdropFilter: "blur(24px) saturate(180%)",
@@ -55,6 +61,7 @@ export function FloatingTabBar({
     };
     return o.href !== null && o.tabBarItemStyle?.display !== "none";
   });
+  if (sidebarVisible) return null;
   return (
     <>
       {/* The scroll edge under the bar: content fades into the ground, so a row never reads through the capsule. */}
@@ -87,6 +94,7 @@ export function FloatingTabBar({
             flexDirection: "row",
             alignItems: "center",
             gap: 12,
+            width: "100%",
             maxWidth: "100%",
           }}
         >
@@ -97,8 +105,9 @@ export function FloatingTabBar({
               {
                 flexDirection: "row",
                 height: BAR_HEIGHT,
+                width: "100%",
                 padding: 4,
-                gap: 2,
+                gap: 1,
                 flexShrink: 1,
                 borderRadius: BAR_HEIGHT / 2,
               },
@@ -131,22 +140,19 @@ export function FloatingTabBar({
                   accessibilityLabel={options.tabBarAccessibilityLabel ?? label}
                   onPress={onPress}
                   style={{
-                    minWidth: 76,
+                    flex: 1,
+                    minWidth: 0,
                     minHeight: 44,
-                    paddingHorizontal: 14,
+                    paddingHorizontal: 2,
                     borderRadius: (BAR_HEIGHT - 8) / 2,
                     alignItems: "center",
                     justifyContent: "center",
                     gap: 2,
-                    backgroundColor: focused
-                      ? dark
-                        ? "rgba(255,255,255,0.12)"
-                        : "rgba(0,0,0,0.06)"
-                      : "transparent",
+                    backgroundColor: focused ? colors.secondary : "transparent",
                   }}
                 >
                   <View>
-                    {options.tabBarIcon?.({ focused, color: tint, size: 24 })}
+                    {options.tabBarIcon?.({ focused, color: tint, size: 20 })}
                     {badge != null ? (
                       <View
                         style={{
@@ -176,7 +182,7 @@ export function FloatingTabBar({
                   </View>
                   <Text
                     numberOfLines={1}
-                    style={{ fontSize: 11, fontWeight: "600", color: tint }}
+                    style={{ fontSize: 9, fontWeight: "700", color: tint }}
                   >
                     {label}
                   </Text>
